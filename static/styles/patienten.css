@@ -1,12 +1,21 @@
 /* Voor Patiënten (index.html). Linked after styles.css, so a rule here beats a
-   shared rule of equal specificity. */
+   shared rule of equal specificity.
+
+   The page is on the 12-column grid (.page--grid in styles.css): each section
+   spans main's 12 columns and hands them to its children with subgrid, so
+   every block lines up with the column edges of the Figma design (7389:3). */
 
 /* ===== In één scan (hero) ===== */
+/* Text on columns 1-6, visual on 7-12 bleeding out to the screen edge. */
 #in1scan {
-    display: flex;
-    width: 100%;
+    display: grid;
+    grid-template-columns: subgrid;
     align-items: center;
-    gap: 32px;
+    row-gap: 32px;
+}
+
+.in1scan-text {
+    grid-column: 1 / 7;
 }
 
 .in1scan-body {
@@ -23,11 +32,12 @@
     margin-top: 10px;
 }
 
+/* Six columns plus the right margin: 638 + 128 = 766px at the 1536px design
+   width, the frame the percentages below were measured in. */
 .hero-visual {
+    grid-column: 7 / -1;
     position: relative;
-    width: 100%;
-    max-width: 760px;
-    margin: 0 auto;
+    margin-right: calc(-1 * var(--grid-bleed));
     aspect-ratio: 766 / 700;
 }
 
@@ -111,29 +121,26 @@
 
 /* ===== Hoe het werkt ===== */
 #section42 {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    display: grid;
+    grid-template-columns: subgrid;
     text-align: center;
-    padding-left: 24px;
-    padding-right: 24px;
 }
 
+/* The centred columns 4-9 keep the caption a readable width. */
 #section42 .sectie-intro {
+    grid-column: 4 / 10;
     display: flex;
     flex-direction: column;
     align-items: center;
-    max-width: 640px; /* keeps the caption in a readable centered column */
 }
 
 /* ===== Hoe het werkt: stap-kaarten (Figma 7389:328 / 7389:414 / 7389:75) ===== */
 .stappen {
+    grid-column: 1 / -1;
     list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    width: 100%;
-    max-width: 1120px;
+    display: grid;
+    grid-template-columns: subgrid;
+    row-gap: 24px;
     margin-top: 64px;
 }
 
@@ -141,13 +148,17 @@
    enlarged or re-spaced text needs more room (WCAG 1.4.4 / 1.4.12) instead of
    cutting it off. That needs `clip`, not `hidden`: a scroll container can't
    grow past its aspect-ratio height. A size container so .stap-visual can keep
-   the 2:1 height when the card grows. */
+   the 2:1 height when the card grows. It repeats the page's 12 columns so the
+   text sits on them; not `subgrid`, because the container's layout containment
+   stops a grid from being a subgrid. */
 .stap-kaart {
+    grid-column: 1 / -1;
     container-type: inline-size;
     position: relative;
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
     align-items: center;
-    width: 100%;
     aspect-ratio: 1280 / 640;
     border-radius: 40px;
     border: 1px solid var(--color-ink-10);
@@ -181,10 +192,9 @@
 }
 
 .stap-tekst {
+    grid-column: 2 / 6;
     position: relative;
     z-index: 2;
-    width: 37.5%; /* ~480 / 1280 */
-    margin-left: 8.36%; /* 107 / 1280 */
     padding-block: 24px;
     display: flex;
     flex-direction: column;
@@ -222,24 +232,23 @@
 }
 
 /* ===== Feature-kaarten (Figma 7389:390 / 396 / 402 / 408) ===== */
-#features {
-    width: 100%;
-    max-width: 1280px;
-    margin: 0 auto;
-    padding-left: 24px;
-    padding-right: 24px;
+/* Three columns per card; the 4px between cards is the grid gutter. The page
+   grid's minmax(0, 1fr) tracks matter here: a plain 1fr can't shrink below its
+   longest word, so with enlarged text spacing the fourth card was pushed
+   off-screen at ~820px. */
+#features,
+.feature-grid {
+    display: grid;
+    grid-template-columns: subgrid;
 }
 
-/* minmax(0, …): a plain 1fr can't shrink below its longest word, so with
-   enlarged text spacing the fourth card was pushed off-screen at ~820px. */
 .feature-grid {
+    grid-column: 1 / -1;
     list-style: none;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
 }
 
 .feature-card {
+    grid-column: span 3;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -303,7 +312,65 @@
     line-height: 1.5;
 }
 
+/* ===== Veelgestelde vragen (shared block in styles.css) ===== */
+/* Full grid width with the intro on columns 1-5 and the questions on 6-12.
+   On a subgrid the panel's padding only insets the outer columns, so the
+   question column still starts on a page column edge. */
+#veelgestelde-vragen {
+    display: grid;
+    grid-template-columns: subgrid;
+    gap: 64px var(--grid-gutter);
+    max-width: none;
+    padding: 48px;
+}
+
+#veelgestelde-vragen .faq-intro {
+    grid-column: 1 / 6;
+}
+
+#veelgestelde-vragen .faq-list {
+    grid-column: 6 / -1;
+}
+
 /* ===== Meer weten (shared block in styles.css) ===== */
+/* As in the design, the panel runs to 4px from the screen edges (at most
+   1528px). Border plus side padding is exactly the shell-to-panel distance, so
+   its own 12 columns are the page's columns again. */
+#meer-weten {
+    --mw-width: min(1528px, 100cqw - 8px);
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    width: var(--mw-width);
+    margin-inline: calc((100% - var(--mw-width)) / 2);
+    padding-inline: calc((var(--mw-width) - 100%) / 2 - 1px);
+}
+
+.mw-content {
+    grid-column: 1 / 7;
+    display: grid;
+    grid-template-columns: subgrid;
+    max-width: none;
+}
+
+.mw-title {
+    grid-column: 1 / -1;
+}
+
+.mw-body {
+    grid-column: 1 / 6;
+    max-width: none;
+}
+
+.mw-content .cta-button {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+
+#meer-weten .mw-logos {
+    grid-column: 1 / -1;
+}
+
 /* The landscape photo bleeds past the panel's right edge. */
 .mw-photo {
     right: -3%;
@@ -312,19 +379,63 @@
 }
 
 @media screen and (max-width: 1200px) {
-    #in1scan {
-        flex-direction: column;
-        align-items: flex-start;
+    .in1scan-text,
+    .hero-visual {
+        grid-column: 1 / -1;
+    }
+
+    .hero-visual {
+        width: 100%;
+        max-width: 760px;
+        margin: 0 auto;
+    }
+}
+
+@media screen and (max-width: 1000px) {
+    #section42 .sectie-intro {
+        grid-column: 2 / 12;
+    }
+
+    #veelgestelde-vragen .faq-intro {
+        grid-column: 1 / 7;
+    }
+
+    #veelgestelde-vragen .faq-list {
+        grid-column: 7 / -1;
+    }
+
+    /* The photo is hidden from here (styles.css), so the panel just fills the
+       shell again with the shared phone padding. */
+    #meer-weten {
+        width: auto;
+        margin-inline: 0;
+        padding-inline: 24px;
+    }
+
+    .mw-content,
+    .mw-body {
+        grid-column: 1 / -1;
     }
 }
 
 @media screen and (max-width: 800px) {
+    #section42 .sectie-intro,
+    #veelgestelde-vragen .faq-intro,
+    #veelgestelde-vragen .faq-list,
+    .feature-card {
+        grid-column: 1 / -1;
+    }
+
     .feature-grid {
-        grid-template-columns: 1fr;
-        gap: 30px;
+        row-gap: 30px;
+    }
+
+    #veelgestelde-vragen {
+        padding: 30px;
     }
 
     .stap-kaart {
+        display: flex;
         flex-direction: column;
         align-items: stretch;
         aspect-ratio: auto;
@@ -346,8 +457,6 @@
     }
 
     .stap-tekst {
-        width: auto;
-        margin-left: 0;
         padding: 24px;
     }
 }

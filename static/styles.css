@@ -37,6 +37,12 @@
        #meer-weten swaps in paper for its dark panel. */
     --focus-ring: 2px solid var(--color-ink);
 
+    /* The 12-column grid from the Figma designs: 1280px of content (128px
+       margins on the 1536px frame), 4px gutters. See .page--grid. */
+    --grid-columns: 12;
+    --grid-gutter: 4px;
+    --grid-max: 1280px;
+
     --font-sans: "Switzer", sans-serif;
     --font-mono: "IBM Plex Mono", monospace;
 
@@ -176,6 +182,42 @@ main {
 
 section {
     padding-bottom: 100px;
+}
+
+/* Opt-in 12-column grid (a page sets {% block page_class %} page--grid). The
+   shell is capped at --grid-max, so header, main and footer share the design's
+   column edges; main lays its sections on the columns and a section passes them
+   on to its children with `grid-template-columns: subgrid`. Below ~1420px the
+   shell is the same 90% as on other pages. */
+.page--grid {
+    /* A container so cqw is the page width. vw would include the scrollbar
+       and push bleeds a few pixels past the screen edge. */
+    container-type: inline-size;
+    /* Shell edge to screen edge, for blocks that bleed past the grid. */
+    --grid-bleed: calc((100cqw - min(var(--grid-max), 90cqw)) / 2);
+}
+
+.page--grid .shell {
+    width: min(var(--grid-max), 90%);
+}
+
+.page--grid main {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    row-gap: 100px;
+}
+
+.page--grid main > section {
+    grid-column: 1 / -1;
+}
+
+/* The nav items' 12px padding would put the logo and the CTA inside the outer
+   column edges; pull the row out so what you see lines up with the grid. */
+@media screen and (min-width: 801px) {
+    .page--grid #nav {
+        margin-inline: -12px;
+    }
 }
 
 .site-footer {
