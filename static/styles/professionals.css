@@ -243,7 +243,6 @@
    link. */
 .stat-card div {
     display: flex;
-    flex-wrap: wrap;
     justify-content: space-between;
 }
 
@@ -320,6 +319,12 @@
     right: 4.71%;
     width: 41.56%;
     height: 120%;
+}
+
+@media (max-width: 500px) {
+    .stat-card div {
+        flex-direction: column;
+    }
 }
 
 @media (max-width: 1000px) {
