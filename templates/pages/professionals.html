@@ -5,6 +5,8 @@
 {% block description %}Betrouwbare medicatiebeslissingen, onderbouwd door DNA. De adviezen op de DNAmedicatiepas komen
     van de Dutch Working Group on Pharmacogenetics en zijn beschikbaar via de G-standaard.{% endblock %}
 
+{% block page_class %} page--grid{% endblock %}
+
 {% block page_css %}
     <link rel="stylesheet" href="{{ url_for('static', filename='styles/professionals.css') }}">
 {% endblock %}
@@ -67,7 +69,7 @@
                 {{ cta_button("Bekijk een advies-voorbeeld", url_for('medication', scheme='v1', encoded_profile='cDFsAQAR0VERERERHREREREdERERERERERERERVR'), variant="dark") }}
             </div>
         </div>
-        <div>
+        <div class="explanation-logos">
             {{ logo_list("on-light") }}
         </div>
     </section>

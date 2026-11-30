@@ -1,5 +1,28 @@
 /* Voor Professionals (voor-professionals/index.html). Linked after styles.css,
-   so a rule here beats a shared rule of equal specificity. */
+   so a rule here beats a shared rule of equal specificity.
+
+   The page is on the 12-column grid (.page--grid in styles.css): each section
+   spans main's 12 columns and hands them to its children with subgrid, so
+   every block lines up with the column edges of the Figma design (7389:651). */
+
+#intro,
+#pasverstrekker,
+#explanation,
+#explanation-top,
+#initiative,
+#initiative-top,
+#stats,
+.stats-grid {
+    display: grid;
+    grid-template-columns: subgrid;
+}
+
+#pasverstrekker,
+#explanation-top,
+#initiative-top,
+.stats-grid {
+    grid-column: 1 / -1;
+}
 
 /* ===== Layout overrides ===== */
 /* This page sits tighter under the nav and stacks its sections without the
@@ -16,9 +39,8 @@
 
 /* ===== Betrouwbare medicatiebeslissingen (intro) ===== */
 #intro h1 {
+    grid-column: 3 / 11;
     text-align: center;
-    max-width: 900px;
-    margin: 0 auto;
     /* "medicatiebeslissingen," is a single unbreakable 22-character word; at a
        flat 80px it is far wider than a phone, so the size tracks the viewport. */
     font-size: clamp(2rem, 7vw, 5rem);
@@ -30,16 +52,16 @@
 
 /* ===== Uw pas, uitgegeven door : (Figma 7468:2) ===== */
 #pasverstrekker {
-    display: flex;
     position: relative;
-    width: 100%;
-    margin: 0 auto;
     padding-bottom: 0;
     isolation: isolate;
 }
 
-/* Decorative vertical pill-bars, bled out to the screen edges. */
+/* Decorative vertical pill-bars. As in the design, the left set ends at the
+   edge of column 1 and the right set starts at column 12, both running on
+   past the screen edge (.page clips them). */
 .edge-bars {
+    --col-1: calc((100% - 11 * var(--grid-gutter)) / 12);
     position: absolute;
     top: 0;
     bottom: 0;
@@ -49,15 +71,12 @@
     pointer-events: none;
 }
 
-/* This box spans .shell (90% of the page), so 5vw is 5/90 = 5.5556% of it.
-   Percentages rather than `calc(50% - 50vw)` so the two sides can't drift
-   apart by the width of a classic scrollbar. */
 .edge-bars--left {
-    left: -5.5556%;
+    right: calc(100% - var(--col-1));
 }
 
 .edge-bars--right {
-    right: -5.5556%;
+    left: calc(100% - var(--col-1));
     flex-direction: row-reverse;
 }
 
@@ -72,31 +91,36 @@
     background: linear-gradient(180deg, var(--brand-pink) 0%, var(--brand-lilac) 50%, var(--brand-blue) 60%, var(--brand-green) 100%);
 }
 
+/* Columns 2-11: 1066px at the 1536px design width, the mockup's own size. */
 .pas-panel {
+    grid-column: 2 / 12;
     position: relative;
     z-index: 1;
     display: flex;
     flex-direction: column;
-    max-width: 1004px;
-    margin: 0 auto;
     overflow: hidden;
     isolation: isolate;
 }
 
+.pas-panel img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
 /* ===== Explanation ===== */
+/* Figures on the left, text on columns 8-12, logos on 2-11. */
 #explanation {
-    display: flex;
-    flex-direction: column;
-    gap: 60px;
+    row-gap: 60px;
 }
 
 #explanation-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
+    align-items: start;
+    row-gap: 120px;
 }
 
 #data {
+    grid-column: 1 / 7;
     display: flex;
     gap: 48px;
     /* Two fixed columns at a 48px gap do not fit a phone; let them fall onto
@@ -124,11 +148,15 @@
 }
 
 #explanation-text {
+    grid-column: 8 / -1;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 32px;
-    max-width: 700px;
+}
+
+.explanation-logos {
+    grid-column: 2 / 12;
 }
 
 .explanation-text__primary {
@@ -146,26 +174,26 @@
     text-align: left;
 }
 
-/* Logo strip under the explanation: centred and evenly spread. */
+/* Logo strip under the explanation: first and last logo on the edges of
+   columns 2 and 11, the rest spread between them. */
 #explanation .mw-logos {
-    justify-content: space-around;
-    margin: 64px auto 0;
+    justify-content: space-between;
+    margin: 64px 0 0;
     padding: 0;
 }
 
 /* ===== Een baanbrekend initiatief (Figma 7389:939 / 7389:942 / 7389:660) ===== */
+/* Copy on columns 1-5, badge from column 7 out to the screen edge. */
 #initiative-top {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 64px;
+    row-gap: 64px;
 }
 
 #initiative-copy {
+    grid-column: 1 / 6;
     display: flex;
     flex-direction: column;
     gap: 40px;
-    max-width: 560px;
 }
 
 .initiative-heading {
@@ -199,17 +227,15 @@
 }
 
 #initiative-image {
+    grid-column: 7 / -1;
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    width: 56%;
-    /* Bleeds to the screen's right edge; see .edge-bars for the 5.5556%. */
-    margin-right: -5.5556%;
-    /* Deliberately NOT clipped here: this box only spans .shell (90vw), so an
-       `overflow: hidden` would cut the badge ~5vw short of the screen edge and
-       leave a visible straight edge. .page's `overflow: clip` (styles.css) clips
-       the bleed at the screen edge instead. */
+    /* Bleeds to the screen's right edge. */
+    margin-right: calc(-1 * var(--grid-bleed));
+    /* Deliberately NOT clipped here: the badge is larger than this box, and an
+       `overflow: hidden` would leave a visible straight edge. .page's
+       `overflow: clip` (styles.css) clips it at the screen edge instead. */
 }
 
 #initiative-image img {
@@ -219,13 +245,13 @@
 }
 
 /* ===== Stats (Figma 7389:949 / 7389:943) ===== */
+/* Six columns per card; the 4px between them is the grid gutter. */
 .stats-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px;
+    row-gap: var(--grid-gutter);
 }
 
 .stat-card {
+    grid-column: span 6;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -328,13 +354,16 @@
 }
 
 @media (max-width: 1000px) {
-    #explanation-top {
-        flex-direction: column;
-        gap: 120px;
+    #intro h1 {
+        grid-column: 2 / 12;
     }
 
-    .stats-grid {
-        grid-template-columns: 1fr;
+    #data,
+    #explanation-text,
+    .explanation-logos,
+    #initiative-copy,
+    .stat-card {
+        grid-column: 1 / -1;
     }
 
     .stat-card--quote .stat-card__quote {
@@ -345,16 +374,24 @@
         font-size: 5.5rem;
     }
 
-    #initiative-top {
-        flex-direction: column;
-    }
-
+    /* Stacked under the copy. As before the grid, the box is the shell width,
+       shifted right so the badge bleeds off the screen edge. */
     #initiative-image {
+        grid-column: 1 / -1;
+        justify-self: center;
         width: 100%;
         margin-right: calc(45% - 50vw);
     }
 
     #meer-weten {
         margin-bottom: 64px;
+    }
+}
+
+/* After the 1000px block, so it wins over the columns set there. */
+@media (max-width: 800px) {
+    #intro h1,
+    .pas-panel {
+        grid-column: 1 / -1;
     }
 }

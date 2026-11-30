@@ -824,3 +824,98 @@ h2 {
         text-align: center;
     }
 }
+
+/* ===== Shared blocks on the 12-column grid (.page--grid pages) =====
+   Last in the file, and one class more specific than the rules above, so these
+   win over the shared FAQ and Meer-weten layout, breakpoints included. */
+
+/* FAQ: full grid width, intro on columns 1-5, questions on 6-12. On a subgrid
+   the panel's padding only insets the outer columns, so the question column
+   still starts on a page column edge. */
+.page--grid #veelgestelde-vragen {
+    display: grid;
+    grid-template-columns: subgrid;
+    gap: 64px var(--grid-gutter);
+    max-width: none;
+    padding: 48px;
+}
+
+.page--grid .faq-intro {
+    grid-column: 1 / 6;
+}
+
+.page--grid .faq-list {
+    grid-column: 6 / -1;
+}
+
+/* Meer weten: as in the design, the panel runs to 4px from the screen edges
+   (at most 1528px). Border plus side padding is exactly the shell-to-panel
+   distance, so its own 12 columns are the page's columns again. */
+.page--grid #meer-weten {
+    --mw-width: min(1528px, 100cqw - 8px);
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    width: var(--mw-width);
+    margin-inline: calc((100% - var(--mw-width)) / 2);
+    padding-inline: calc((var(--mw-width) - 100%) / 2 - 1px);
+}
+
+.page--grid .mw-content {
+    grid-column: 1 / 7;
+    display: grid;
+    grid-template-columns: subgrid;
+    max-width: none;
+}
+
+.page--grid .mw-title {
+    grid-column: 1 / -1;
+}
+
+.page--grid .mw-body {
+    grid-column: 1 / 6;
+    max-width: none;
+}
+
+.page--grid .mw-content .cta-button {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+
+.page--grid #meer-weten .mw-logos {
+    grid-column: 1 / -1;
+}
+
+@media screen and (max-width: 1000px) {
+    .page--grid .faq-intro {
+        grid-column: 1 / 7;
+    }
+
+    .page--grid .faq-list {
+        grid-column: 7 / -1;
+    }
+
+    /* The photo is hidden from here, so the panel just fills the shell again
+       with the shared phone padding. */
+    .page--grid #meer-weten {
+        width: auto;
+        margin-inline: 0;
+        padding-inline: 24px;
+    }
+
+    .page--grid .mw-content,
+    .page--grid .mw-body {
+        grid-column: 1 / -1;
+    }
+}
+
+@media screen and (max-width: 800px) {
+    .page--grid .faq-intro,
+    .page--grid .faq-list {
+        grid-column: 1 / -1;
+    }
+
+    .page--grid #veelgestelde-vragen {
+        padding: 30px;
+    }
+}
