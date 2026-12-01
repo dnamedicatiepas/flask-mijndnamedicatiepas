@@ -32,12 +32,18 @@
     margin-top: 10px;
 }
 
-/* Six columns plus the right margin: 638 + 128 = 766px at the 1536px design
-   width, the frame the percentages below were measured in. */
+/* 766px wide in the design (the frame the percentages below were measured in),
+   of which the photo's right edge sits at 638px: the end of column 12. So the
+   box is sized from its six columns, 766/638 of them, which keeps the photo on
+   the column edge at every width and lets only the thin pills and the tablet
+   run on into the right margin. Sizing it from the margin instead (out to the
+   screen edge) pushed the photo past column 12 on screens wider than 1536px.
+   Where the margin is narrower than the overhang (below ~1536px), .page's
+   `overflow: clip` trims the outer pill at the screen edge. */
 .hero-visual {
     grid-column: 7 / -1;
     position: relative;
-    margin-right: calc(-1 * var(--grid-bleed));
+    width: calc(100% * 766 / 638);
     aspect-ratio: 766 / 700;
 }
 
