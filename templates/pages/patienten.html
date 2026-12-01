@@ -5,13 +5,15 @@
 {% block description %}De DNAmedicatiepas vertaalt het DNA van de patiënt naar concrete medicatieadviezen. Veilig
     gedeeld via een QR-code, direct beschikbaar voor artsen en apothekers.{% endblock %}
 
+{% block page_class %} page--grid{% endblock %}
+
 {% block page_css %}
     <link rel="stylesheet" href="{{ url_for('static', filename='styles/patienten.css') }}">
 {% endblock %}
 
 {% block content %}
     <section id="in1scan">
-        <div>
+        <div class="in1scan-text">
             <h1 class="display-heading">
                 <span class="display-heading__line">In één scan de</span>
                 <span class="display-heading__accent">juiste medicatie.</span>

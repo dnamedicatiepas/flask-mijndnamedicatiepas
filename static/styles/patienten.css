@@ -1,12 +1,21 @@
 /* Voor Patiënten (index.html). Linked after styles.css, so a rule here beats a
-   shared rule of equal specificity. */
+   shared rule of equal specificity.
+
+   The page is on the 12-column grid (.page--grid in styles.css): each section
+   spans main's 12 columns and hands them to its children with subgrid, so
+   every block lines up with the column edges of the Figma design (7389:3). */
 
 /* ===== In één scan (hero) ===== */
+/* Text on columns 1-6, visual on 7-12 bleeding out to the screen edge. */
 #in1scan {
-    display: flex;
-    width: 100%;
+    display: grid;
+    grid-template-columns: subgrid;
     align-items: center;
-    gap: 32px;
+    row-gap: 32px;
+}
+
+.in1scan-text {
+    grid-column: 1 / 7;
 }
 
 .in1scan-body {
@@ -23,11 +32,18 @@
     margin-top: 10px;
 }
 
+/* 766px wide in the design (the frame the percentages below were measured in),
+   of which the photo's right edge sits at 638px: the end of column 12. So the
+   box is sized from its six columns, 766/638 of them, which keeps the photo on
+   the column edge at every width and lets only the thin pills and the tablet
+   run on into the right margin. Sizing it from the margin instead (out to the
+   screen edge) pushed the photo past column 12 on screens wider than 1536px.
+   Where the margin is narrower than the overhang (below ~1536px), .page's
+   `overflow: clip` trims the outer pill at the screen edge. */
 .hero-visual {
+    grid-column: 7 / -1;
     position: relative;
-    width: 100%;
-    max-width: 760px;
-    margin: 0 auto;
+    width: calc(100% * 766 / 638);
     aspect-ratio: 766 / 700;
 }
 
@@ -111,29 +127,26 @@
 
 /* ===== Hoe het werkt ===== */
 #section42 {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    display: grid;
+    grid-template-columns: subgrid;
     text-align: center;
-    padding-left: 24px;
-    padding-right: 24px;
 }
 
+/* The centred columns 4-9 keep the caption a readable width. */
 #section42 .sectie-intro {
+    grid-column: 4 / 10;
     display: flex;
     flex-direction: column;
     align-items: center;
-    max-width: 640px; /* keeps the caption in a readable centered column */
 }
 
 /* ===== Hoe het werkt: stap-kaarten (Figma 7389:328 / 7389:414 / 7389:75) ===== */
 .stappen {
+    grid-column: 1 / -1;
     list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    width: 100%;
-    max-width: 1120px;
+    display: grid;
+    grid-template-columns: subgrid;
+    row-gap: 24px;
     margin-top: 64px;
 }
 
@@ -141,13 +154,17 @@
    enlarged or re-spaced text needs more room (WCAG 1.4.4 / 1.4.12) instead of
    cutting it off. That needs `clip`, not `hidden`: a scroll container can't
    grow past its aspect-ratio height. A size container so .stap-visual can keep
-   the 2:1 height when the card grows. */
+   the 2:1 height when the card grows. It repeats the page's 12 columns so the
+   text sits on them; not `subgrid`, because the container's layout containment
+   stops a grid from being a subgrid. */
 .stap-kaart {
+    grid-column: 1 / -1;
     container-type: inline-size;
     position: relative;
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
     align-items: center;
-    width: 100%;
     aspect-ratio: 1280 / 640;
     border-radius: 40px;
     border: 1px solid var(--color-ink-10);
@@ -181,10 +198,9 @@
 }
 
 .stap-tekst {
+    grid-column: 2 / 6;
     position: relative;
     z-index: 2;
-    width: 37.5%; /* ~480 / 1280 */
-    margin-left: 8.36%; /* 107 / 1280 */
     padding-block: 24px;
     display: flex;
     flex-direction: column;
@@ -222,24 +238,23 @@
 }
 
 /* ===== Feature-kaarten (Figma 7389:390 / 396 / 402 / 408) ===== */
-#features {
-    width: 100%;
-    max-width: 1280px;
-    margin: 0 auto;
-    padding-left: 24px;
-    padding-right: 24px;
+/* Three columns per card; the 4px between cards is the grid gutter. The page
+   grid's minmax(0, 1fr) tracks matter here: a plain 1fr can't shrink below its
+   longest word, so with enlarged text spacing the fourth card was pushed
+   off-screen at ~820px. */
+#features,
+.feature-grid {
+    display: grid;
+    grid-template-columns: subgrid;
 }
 
-/* minmax(0, …): a plain 1fr can't shrink below its longest word, so with
-   enlarged text spacing the fourth card was pushed off-screen at ~820px. */
 .feature-grid {
+    grid-column: 1 / -1;
     list-style: none;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
 }
 
 .feature-card {
+    grid-column: span 3;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -303,7 +318,7 @@
     line-height: 1.5;
 }
 
-/* ===== Meer weten (shared block in styles.css) ===== */
+/* ===== Meer weten (shared block in styles.css; grid placement there too) ===== */
 /* The landscape photo bleeds past the panel's right edge. */
 .mw-photo {
     right: -3%;
@@ -312,19 +327,36 @@
 }
 
 @media screen and (max-width: 1200px) {
-    #in1scan {
-        flex-direction: column;
-        align-items: flex-start;
+    .in1scan-text,
+    .hero-visual {
+        grid-column: 1 / -1;
+    }
+
+    .hero-visual {
+        width: 100%;
+        max-width: 760px;
+        margin: 0 auto;
+    }
+}
+
+@media screen and (max-width: 1000px) {
+    #section42 .sectie-intro {
+        grid-column: 2 / 12;
     }
 }
 
 @media screen and (max-width: 800px) {
+    #section42 .sectie-intro,
+    .feature-card {
+        grid-column: 1 / -1;
+    }
+
     .feature-grid {
-        grid-template-columns: 1fr;
-        gap: 30px;
+        row-gap: 30px;
     }
 
     .stap-kaart {
+        display: flex;
         flex-direction: column;
         align-items: stretch;
         aspect-ratio: auto;
@@ -346,8 +378,6 @@
     }
 
     .stap-tekst {
-        width: auto;
-        margin-left: 0;
         padding: 24px;
     }
 }

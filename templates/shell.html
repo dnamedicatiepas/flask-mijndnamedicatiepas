@@ -32,7 +32,8 @@
    makes the skip actually move focus, so the next Tab starts inside main. #}
 <a class="skip-link" href="#inhoud">Ga direct naar de inhoud</a>
 
-<div class="page">
+{# A page adds " page--grid" here to lay out on the 12-column design grid. #}
+<div class="page{% block page_class %}{% endblock %}">
     {% include "partials/site_header.html" %}
 
     <main id="inhoud" class="shell" tabindex="-1">

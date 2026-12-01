@@ -37,6 +37,12 @@
        #meer-weten swaps in paper for its dark panel. */
     --focus-ring: 2px solid var(--color-ink);
 
+    /* The 12-column grid from the Figma designs: 1280px of content (128px
+       margins on the 1536px frame), 4px gutters. See .page--grid. */
+    --grid-columns: 12;
+    --grid-gutter: 4px;
+    --grid-max: 1280px;
+
     --font-sans: "Switzer", sans-serif;
     --font-mono: "IBM Plex Mono", monospace;
 
@@ -176,6 +182,42 @@ main {
 
 section {
     padding-bottom: 100px;
+}
+
+/* Opt-in 12-column grid (a page sets {% block page_class %} page--grid). The
+   shell is capped at --grid-max, so header, main and footer share the design's
+   column edges; main lays its sections on the columns and a section passes them
+   on to its children with `grid-template-columns: subgrid`. Below ~1420px the
+   shell is the same 90% as on other pages. */
+.page--grid {
+    /* A container so cqw is the page width. vw would include the scrollbar
+       and push bleeds a few pixels past the screen edge. */
+    container-type: inline-size;
+    /* Shell edge to screen edge, for blocks that bleed past the grid. */
+    --grid-bleed: calc((100cqw - min(var(--grid-max), 90cqw)) / 2);
+}
+
+.page--grid .shell {
+    width: min(var(--grid-max), 90%);
+}
+
+.page--grid main {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    row-gap: 100px;
+}
+
+.page--grid main > section {
+    grid-column: 1 / -1;
+}
+
+/* The nav items' 12px padding would put the logo and the CTA inside the outer
+   column edges; pull the row out so what you see lines up with the grid. */
+@media screen and (min-width: 801px) {
+    .page--grid #nav {
+        margin-inline: -12px;
+    }
 }
 
 .site-footer {
@@ -780,5 +822,100 @@ h2 {
         flex-direction: column;
         gap: 24px;
         text-align: center;
+    }
+}
+
+/* ===== Shared blocks on the 12-column grid (.page--grid pages) =====
+   Last in the file, and one class more specific than the rules above, so these
+   win over the shared FAQ and Meer-weten layout, breakpoints included. */
+
+/* FAQ: full grid width, intro on columns 1-5, questions on 6-12. On a subgrid
+   the panel's padding only insets the outer columns, so the question column
+   still starts on a page column edge. */
+.page--grid #veelgestelde-vragen {
+    display: grid;
+    grid-template-columns: subgrid;
+    gap: 64px var(--grid-gutter);
+    max-width: none;
+    padding: 48px;
+}
+
+.page--grid .faq-intro {
+    grid-column: 1 / 6;
+}
+
+.page--grid .faq-list {
+    grid-column: 6 / -1;
+}
+
+/* Meer weten: as in the design, the panel runs to 4px from the screen edges
+   (at most 1528px). Border plus side padding is exactly the shell-to-panel
+   distance, so its own 12 columns are the page's columns again. */
+.page--grid #meer-weten {
+    --mw-width: min(1528px, 100cqw - 8px);
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    width: var(--mw-width);
+    margin-inline: calc((100% - var(--mw-width)) / 2);
+    padding-inline: calc((var(--mw-width) - 100%) / 2 - 1px);
+}
+
+.page--grid .mw-content {
+    grid-column: 1 / 7;
+    display: grid;
+    grid-template-columns: subgrid;
+    max-width: none;
+}
+
+.page--grid .mw-title {
+    grid-column: 1 / -1;
+}
+
+.page--grid .mw-body {
+    grid-column: 1 / 6;
+    max-width: none;
+}
+
+.page--grid .mw-content .cta-button {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+
+.page--grid #meer-weten .mw-logos {
+    grid-column: 1 / -1;
+}
+
+@media screen and (max-width: 1000px) {
+    .page--grid .faq-intro {
+        grid-column: 1 / 7;
+    }
+
+    .page--grid .faq-list {
+        grid-column: 7 / -1;
+    }
+
+    /* The photo is hidden from here, so the panel just fills the shell again
+       with the shared phone padding. */
+    .page--grid #meer-weten {
+        width: auto;
+        margin-inline: 0;
+        padding-inline: 24px;
+    }
+
+    .page--grid .mw-content,
+    .page--grid .mw-body {
+        grid-column: 1 / -1;
+    }
+}
+
+@media screen and (max-width: 800px) {
+    .page--grid .faq-intro,
+    .page--grid .faq-list {
+        grid-column: 1 / -1;
+    }
+
+    .page--grid #veelgestelde-vragen {
+        padding: 30px;
     }
 }
