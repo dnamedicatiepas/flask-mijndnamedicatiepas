@@ -640,6 +640,10 @@ h2 {
     z-index: 1;
     bottom: 0;
     max-width: none;
+    /* The box set by page stylesheets (e.g. width 41.56% x height 120%) is not
+       square, so a raster photo would stretch. Keep its aspect ratio, as the
+       SVG on the help page does via its default `preserveAspectRatio`. */
+    object-fit: contain;
     pointer-events: none;
     user-select: none;
 }
