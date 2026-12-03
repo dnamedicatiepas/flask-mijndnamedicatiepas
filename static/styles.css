@@ -236,14 +236,32 @@ section {
 }
 
 /* ===== Nav (partials/site_header.html) ===== */
-/* Wraps only when the three items don't fit (e.g. just above 800px with
-   enlarged text spacing); otherwise .page's clip would cut off the CTA. */
+/* The flex base is the phone layout (stacked in the 800px query); from 801px
+   the grid below takes over. */
 #nav {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     row-gap: 16px;
     padding-bottom: 100px;
+}
+
+/* Logo | toggle | CTA on 1fr | auto | 1fr, so the toggle is at the true
+   centre; space-between only centred it when logo and CTA were equally wide. */
+@media screen and (min-width: 801px) {
+    #nav {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+    }
+
+    #nav > .logo {
+        justify-self: start;
+    }
+
+    #nav > :last-child {
+        justify-self: end;
+    }
 }
 
 .nav-item {
@@ -745,11 +763,37 @@ h2 {
     height: 48px;
 }
 
-/* ===== Footer (partials/site_footer.html) ===== */
+/* ===== Footer (partials/site_footer.html, qr-platform/partials/platform_footer.html) =====
+   1fr | auto | 1fr: the side tracks are always equal, so the logo is at the
+   true centre whatever the side blocks' widths, even with no CTA (platform
+   footer). Phones keep the stacked flex layout below. */
 .site-footer {
     display: flex;
-    justify-content: space-around;
     align-items: center;
+}
+
+@media screen and (min-width: 801px) {
+    .site-footer {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+    }
+
+    /* Copyright on the grid's left edge, the CTA on its right edge, as the
+       header's logo and CTA. */
+    .site-footer > * {
+        justify-self: start;
+    }
+
+    /* Explicit column, so the logo keeps the middle track when it is the
+       last child (platform footer). */
+    .site-footer > .logo {
+        grid-column: 2;
+        justify-self: center;
+    }
+
+    .site-footer > .logo ~ * {
+        justify-self: end;
+    }
 }
 
 @media screen and (max-width: 1000px) {

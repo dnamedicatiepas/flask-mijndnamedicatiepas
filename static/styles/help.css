@@ -1,11 +1,17 @@
 /* ===== Page layout ===== */
-/* The public site spaces its sections with `main { gap: 100px }`, but here
-   they sit in a wrapper inside the QR template's #page, so give the wrapper
-   the same gap. */
+/* The sections sit in a wrapper inside the QR template's #page, not directly
+   in <main>, so the wrapper gets the same 12-column grid as `.page--grid main`
+   on the landing pages. The shared FAQ (subgrid) and Meer weten rules in
+   styles.css then line up with the same columns. */
 .help-page {
-    display: flex;
-    flex-direction: column;
-    gap: 100px;
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    row-gap: 100px;
+}
+
+.help-page > section {
+    grid-column: 1 / -1;
 }
 
 /* ===== Meer weten (dark call-to-action panel on both pages) ===== */
