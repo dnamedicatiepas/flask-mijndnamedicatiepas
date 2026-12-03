@@ -311,8 +311,15 @@ html {
     padding-bottom: 35px; /* + 13px under the logo image in its .nav-item = 48px */
 }
 
-body > main {
+.page main {
     margin-top: 0;
+}
+
+/* template.html sets .page--grid, so <main> is the landing pages' 12-column
+   grid. #page is its only in-flow child (the pill nav is fixed, the status
+   line visually hidden), so it spans all columns. */
+#page {
+    grid-column: 1 / -1;
 }
 
 /* The content under the issuer card on every Mijn Pas page, aligned with

@@ -56,7 +56,9 @@
 {# .page clips the absolutely positioned hero DNA text (see styles.css). Without
    it that text, which is very tall when wrapped on a phone, stretches the
    document past short content like a filtered medication list. #}
-<div class="page{% if site_footer %} page--site-footer{% endif %}">
+{# page--grid: the landing pages' 12-column design grid (see styles.css), so
+   header, content and footer share their 1280px column. #}
+<div class="page page--grid{% if site_footer %} page--site-footer{% endif %}">
 {% include "qr-platform/partials/platform_header.html" %}
 
 
@@ -96,7 +98,7 @@
    flex-grown <main> so it is pushed to the bottom on short pages. Those pages
    are only reached by full page loads, so it never lingers after an AJAX swap. #}
 {% if site_footer %}
-    {% include "partials/site_footer.html" %}
+    {% include "qr-platform/partials/platform_footer.html" %}
 {% endif %}
 </div>
 

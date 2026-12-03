@@ -10,7 +10,8 @@
 {% endblock %}
 {% block content %}
     {# The QR template's <main> isn't a .shell (Mijn Pas pages add it per block),
-       so wrap the panel to get the same 90%-wide column as the public site. #}
+       so wrap the sections to get the landing pages' 1280px column; help.css
+       makes the wrapper their 12-column grid. #}
     <div class="shell help-page">
         <section id="meer-weten" aria-labelledby="meer-weten-title">
             <div class="background-text background-text--on-dark" aria-hidden="true"></div>
