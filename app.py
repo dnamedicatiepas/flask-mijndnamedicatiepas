@@ -56,7 +56,7 @@ QR_NAV = [
 # `page` is matched against `current_page` to mark the active tab. An endpoint
 # of None renders the tab without a link (section not built yet).
 QR_TABS = [
-    {"page": "pas", "endpoint": "medication", "label": "Mijn Pas"},
+    {"page": "pas", "endpoint": "medication", "label": "Mijn DNAmedicatiepas"},
     {"page": "help", "endpoint": "help", "label": "Informatie & Contact"},
 ]
 
@@ -87,7 +87,7 @@ ISSUERS = {
         "logo": "images/logos/on-dark/amsterdam-umc.svg",
         "logo_light": "images/logos/on-light/amsterdam-umc.svg",
         "logo_alt": "Amsterdam UMC",
-        "website": "https://www.amsterdamumc.nl",
+        "website": "https://www.amsterdamumc.nl/nl/apotheek/patienteninformatie/mijn-dnamedicatiepas",
         "spokesperson": "Pierre Bet",
         "spokesperson_email": "pm.bet@amsterdamumc.nl",
         "hours": PLACEHOLDER_HOURS,

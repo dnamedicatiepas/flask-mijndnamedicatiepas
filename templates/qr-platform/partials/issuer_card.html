@@ -17,7 +17,7 @@
         <p class="mw-body">
             Uw DNAmedicatiepas is uitgegeven door {{ issuer.name }}.<br>
             Zij beschikken over uw medische gegevens en DNA-analyse. Heeft u vragen over uw
-            medicatieadviezen of de toepassing van uw pas? Neem dan contact op met uw pasverstrekker.
+            medicatieadviezen of de toepassing van uw pas? Neem dan contact op met: <span class="visually-hidden">{{ issuer.name }}</span>
         </p>
         {{ cta_button("Website " ~ issuer.name, issuer.website, variant="invert", target="_blank") }}
     </div>
