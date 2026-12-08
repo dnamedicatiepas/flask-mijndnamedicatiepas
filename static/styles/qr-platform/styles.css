@@ -786,6 +786,14 @@ html {
     flex: 1;
 }
 
+/* The stacked wifi + slash, shrunk from the default 2em box to one icon. */
+.pwa-banner__offline-icon.fa-stack {
+    flex: none;
+    width: 1.25em;
+    height: 1em;
+    line-height: 1em;
+}
+
 .pwa-banner__icon {
     flex: none;
     border-radius: 10px;

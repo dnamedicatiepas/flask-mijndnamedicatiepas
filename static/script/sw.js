@@ -16,7 +16,7 @@
 //
 // Bump VERSION when PRECACHE changes or the caching changes shape: the old
 // caches are deleted when the new worker activates.
-var VERSION = "v2";
+var VERSION = "v3";
 var CACHES = {
     pages: "mijnpas-pages-" + VERSION,
     fragments: "mijnpas-fragments-" + VERSION,
@@ -125,7 +125,11 @@ self.addEventListener("message", function (event) {
         if (url.origin === self.location.origin && url.pathname.indexOf("/static/") === 0) {
             saveAsset(new Request(url.href), CACHES.static);
         } else if (CDN_HOSTS.indexOf(url.hostname) !== -1) {
-            saveAsset(new Request(url.href, {mode: "no-cors"}), CACHES.cdn);
+            // CORS first: the icon font's <link> has `integrity`, so it is a
+            // CORS request and the browser refuses an opaque copy for it.
+            // no-cors only for a CDN that doesn't send CORS headers.
+            saveAsset(new Request(url.href, {mode: "cors"}), CACHES.cdn,
+                new Request(url.href, {mode: "no-cors"}));
         }
     });
 
@@ -166,12 +170,15 @@ function save(request, cacheName) {
 }
 
 // Stores an asset unless it is cached already (staleWhileRevalidate keeps
-// it fresh from then on).
-function saveAsset(request, cacheName) {
+// it fresh from then on). `fallbackRequest` is tried if `request` fails.
+function saveAsset(request, cacheName, fallbackRequest) {
     return caches.open(cacheName).then(function (cache) {
         return cache.match(request, {ignoreVary: true}).then(function (cached) {
             if (cached) return;
-            return fetch(request).then(function (response) {
+            return fetch(request).catch(function (error) {
+                if (fallbackRequest) return fetch(fallbackRequest);
+                throw error;
+            }).then(function (response) {
                 if (response.ok || response.type === "opaque") return cache.put(request, response);
             });
         });
