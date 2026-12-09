@@ -860,16 +860,349 @@ html {
     padding-bottom: 35px;
 }
 
-/* The launcher (/app/): the logo centred above the centred text, larger than
-   the 173px header logo since it is the page's only branding. 70vw keeps it
-   inside a narrow phone. */
+/* ===== Launcher (qr-platform/pages/launcher.html) =====
+   Figma: desktop 7905:161, mobile 7903:156. The page is on the 12-column grid
+   (.page--grid in styles.css):
+     from 1001px  hero text on columns 1-6, the photo ending on column 12;
+                  "Zo opent u uw pas" and "Nog geen DNAmedicatiepas?" on 1-4,
+                  the steps card and the notice on 5-12.
+     801-1000px   the mobile layout, one column on columns 3-10.
+     to 800px     the mobile layout on all 12 columns.
+   styles.css loads after this file, so rules that meet one of its rules
+   (main, section, h2, .logo a) are made more specific rather than later. */
+
+/* Logo centred above the page, as wide as the site header's logo. */
 .site-header--centered .logo {
-    width: min(280px, 70vw);
+    width: 173.424px;
     margin-inline: auto;
 }
 
+.site-header--centered .logo a,
 .site-header--centered .logo img {
     display: block;
     width: 100%;
     height: auto;
+}
+
+.page--launcher .site-header {
+    padding-top: 32px;
+    padding-bottom: 64px;
+}
+
+/* align-content: main grows to the screen height (flex: 1 in .page), and
+   without it the rows, and so the cards in them, would stretch to fill it. */
+.page--grid.page--launcher main {
+    align-content: start;
+    row-gap: 100px;
+    padding-bottom: 80px;
+}
+
+.launcher-hero,
+.launcher-steps {
+    display: grid;
+    grid-template-columns: subgrid;
+    align-content: start;
+    padding-bottom: 0;
+}
+
+/* --- Hero --- */
+.launcher-hero {
+    align-items: center;
+    row-gap: 24px;
+}
+
+.launcher-hero__intro {
+    grid-column: 1 / 7;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+/* 80px on the 1536px design frame, 40px (the mobile design) at the least. */
+.launcher-hero__title {
+    font-size: clamp(2.5rem, 5.2vw, 5rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    overflow-wrap: break-word;
+}
+
+/* --gradient-text: the deeper brand sweep that keeps 3:1 (WCAG 1.4.3). */
+.launcher-hero__accent {
+    white-space: nowrap;
+    background: var(--gradient-text);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.launcher-hero__body {
+    max-width: 26em; /* 520px */
+    font-size: 1.25rem;
+    line-height: 1.5;
+    color: var(--color-ink-70);
+}
+
+/* The image is the design's 560x480 crop, so on desktop it fills the frame. */
+.launcher-hero__visual {
+    grid-column: 7 / -1;
+    justify-self: end;
+    position: relative;
+    width: min(100%, 560px);
+    aspect-ratio: 560 / 480;
+    border-radius: 24px;
+    overflow: hidden;
+}
+
+.launcher-hero__visual img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* --- Zo opent u uw pas ---
+   Rows: heading | rest of the card | notice. The card spans the first two,
+   "Nog geen DNAmedicatiepas?" the last two (bottom-aligned with the notice),
+   so the left column's blocks never overlap however tall they get. */
+.launcher-steps {
+    grid-template-rows: auto 1fr auto;
+    row-gap: 16px;
+}
+
+.launcher-steps__card {
+    display: contents;
+}
+
+.launcher-steps .launcher-steps__title {
+    grid-column: 1 / 5;
+    grid-row: 1;
+    align-self: start;
+    margin: 0;
+    font-size: 3rem;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.04em;
+}
+
+/* "Zo opent u" on a line of its own, as in the desktop design. */
+.launcher-steps__line {
+    display: block;
+}
+
+.launcher-steps__list {
+    grid-column: 5 / -1;
+    grid-row: 1 / 3;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding: 32px 24px;
+    list-style: none;
+}
+
+.launcher-steps__list,
+.launcher-steps__card {
+    border: 1px solid var(--color-ink-10);
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.launcher-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+/* rem, so the number keeps fitting with enlarged text (WCAG 1.4.4). */
+.launcher-step__number {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--color-ink);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1;
+}
+
+.launcher-step__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 8px;
+}
+
+.launcher-step__title {
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.launcher-step__body {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-ink-70);
+}
+
+.launcher-notice {
+    grid-column: 5 / -1;
+    grid-row: 3;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 24px;
+    border-radius: 16px;
+    background: rgba(29, 28, 26, 0.05);
+    color: var(--color-ink-80);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.launcher-notice img {
+    flex: none;
+}
+
+.launcher-notice p {
+    flex: 1;
+    min-width: 0;
+}
+
+/* "dit apparaat" on desktop, "deze telefoon" on phones (both designs). */
+.launcher-notice__phone {
+    display: none;
+}
+
+.launcher-no-pas {
+    grid-column: 1 / 5;
+    grid-row: 2 / 4;
+    align-self: end;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.launcher-no-pas p {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-ink-70);
+}
+
+/* --- The mobile layout: one column, photo first, the heading in the card --- */
+@media screen and (max-width: 1000px) {
+    .page--launcher .site-header {
+        padding-bottom: 32px;
+    }
+
+    .page--grid.page--launcher main {
+        row-gap: 24px;
+        padding-bottom: 64px;
+    }
+
+    .launcher-steps {
+        grid-template-rows: none;
+        row-gap: 24px;
+    }
+
+    .launcher-hero > *,
+    .launcher-steps > * {
+        grid-column: 3 / 11;
+        grid-row: auto;
+    }
+
+    .launcher-hero__intro {
+        gap: 12px;
+        text-align: center;
+    }
+
+    .launcher-hero__body {
+        max-width: none;
+        font-size: 1rem;
+    }
+
+    /* The mobile crop (352x340) of the same image: the percentages place the
+       560x480 crop where the design's image fill puts it. */
+    .launcher-hero__visual {
+        order: -1;
+        justify-self: stretch;
+        width: auto;
+        aspect-ratio: 352 / 340;
+    }
+
+    .launcher-hero__visual img {
+        top: -1.29%;
+        left: -7.79%;
+        width: 115.58%;
+        height: 102.57%;
+    }
+
+    .launcher-steps__card {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 24px 16px;
+    }
+
+    .launcher-steps__line {
+        display: inline;
+    }
+
+    .launcher-steps .launcher-steps__title {
+        font-size: 1.25rem;
+        font-weight: 500;
+        line-height: 1.2;
+        letter-spacing: 0;
+    }
+
+    .launcher-steps__list {
+        gap: 20px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .launcher-notice {
+        align-items: flex-start;
+        padding: 16px;
+        font-size: 0.875rem;
+    }
+
+    .launcher-no-pas {
+        align-items: center;
+        text-align: center;
+    }
+
+    .launcher-no-pas p {
+        font-size: 0.875rem;
+    }
+}
+
+@media screen and (max-width: 800px) {
+    .launcher-hero > *,
+    .launcher-steps > * {
+        grid-column: 1 / -1;
+    }
+
+    .site-header--centered .logo {
+        width: 151.746px;
+    }
+
+    .launcher-notice__phone {
+        display: inline;
+    }
+
+    .launcher-notice__device {
+        display: none;
+    }
 }

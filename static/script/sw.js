@@ -16,7 +16,7 @@
 //
 // Bump VERSION when PRECACHE changes or the caching changes shape: the old
 // caches are deleted when the new worker activates.
-var VERSION = "v3";
+var VERSION = "v4";
 var CACHES = {
     pages: "mijnpas-pages-" + VERSION,
     fragments: "mijnpas-fragments-" + VERSION,
@@ -40,6 +40,9 @@ var PRECACHE = [
     "/static/images/logo.svg",
     "/static/images/favicon.svg",
     "/static/images/qr-platform/issuer-circle.svg",
+    // The launcher's photo and notice icon.
+    "/static/images/Pas%20met%20QR-code.webp",
+    "/static/images/qr-platform/icon-mobile-screen.svg",
     "/static/images/pwa/icon-192.png",
     "/static/images/pwa/apple-touch-icon.png",
 ];

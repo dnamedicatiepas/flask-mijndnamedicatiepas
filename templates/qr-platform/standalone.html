@@ -2,6 +2,13 @@
   A plain page under /app/ that is not a Mijn Pas page: the launcher and the
   offline fallback (see the PWA routes in app.py). sw.js precaches both, so
   they only link to what is cached too: no site header or footer.
+
+  Blocks a page can fill besides title, head and content:
+    page_class    Extra classes on .page, e.g. " page--grid" for the 12 columns.
+    header_class  Extra classes on the header.
+    background    Decoration behind the page, e.g. the DNA text.
+    logo          The header logo (a plain image by default).
+    main          Everything in <main>; by default `content` in #not-found.
 #}
 <!doctype html>
 <html lang="nl">
@@ -20,18 +27,23 @@
     {% block head %}{% endblock %}
 </head>
 <body>
-<div class="page page--standalone">
+<div class="page page--standalone{% block page_class %}{% endblock %}">
     <div class="border-top"></div>
+    {% block background %}{% endblock %}
     <header class="site-header shell{% block header_class %}{% endblock %}">
         <div class="logo">
-            <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="DNAmedicatiepas">
+            {% block logo %}
+                <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="DNAmedicatiepas">
+            {% endblock %}
         </div>
     </header>
 
     <main class="shell">
-        <section id="not-found">
-            {% block content %}{% endblock %}
-        </section>
+        {% block main %}
+            <section id="not-found">
+                {% block content %}{% endblock %}
+            </section>
+        {% endblock %}
     </main>
 </div>
 </body>
