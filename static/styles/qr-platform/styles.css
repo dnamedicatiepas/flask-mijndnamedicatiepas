@@ -20,10 +20,15 @@ html {
 }
 
 /* A page with the site footer has no pill nav, and the footer's gradient bar
-   must touch the bottom of the screen. Only a shown PWA banner (pwa.js adds
-   16px of margin to the measured height, taken off again here) adds room. */
+   must touch the bottom of the screen. So the room for a shown PWA banner goes
+   between the footer and the bar (6px, part of that room) instead of under the
+   bar. 24px is the bar's normal margin, used while no banner is shown. */
 .page--site-footer {
-    padding-bottom: max(0px, calc(var(--fixed-bottom-space, 16px) - 16px));
+    padding-bottom: 0;
+}
+
+.page--site-footer .border-bottom {
+    margin-top: max(24px, calc(var(--fixed-bottom-space, 0px) - 6px));
 }
 
 .pill-nav {
@@ -758,6 +763,11 @@ html {
     flex-direction: column;
     gap: 8px;
     pointer-events: none; /* the empty stack must not block the page */
+}
+
+/* No pill nav on these pages, so the banners take its place. */
+.page--site-footer ~ .pwa-banners {
+    bottom: 1rem;
 }
 
 .pwa-banner {
