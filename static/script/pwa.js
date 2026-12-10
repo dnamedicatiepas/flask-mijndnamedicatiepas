@@ -9,6 +9,8 @@
     // the server. The encoded profile in it is never decoded here.
 
     var LAST_PAS_KEY = "mijnpas:last";
+    // The last pas's issuer (an ISSUERS key), read by contact-card.js on /app/help/.
+    var LAST_ISSUER_KEY = "mijnpas:last-issuer";
     var SYNCED_KEY_PREFIX = "mijnpas:synced:";
     var INSTALL_DISMISSED_KEY = "mijnpas:install-dismissed";
 
@@ -25,7 +27,21 @@
         try { localStorage.setItem(key, value); } catch (e) {}
     }
 
-    if (pasUrl) store(LAST_PAS_KEY, pasUrl);
+    function remove(key) {
+        try { localStorage.removeItem(key); } catch (e) {}
+    }
+
+    if (pasUrl) {
+        store(LAST_PAS_KEY, pasUrl);
+        // A pas from a lab without an ISSUERS entry has no key: drop the
+        // previous pas's issuer instead of showing it.
+        var issuerKey = document.body.dataset.issuerKey;
+        if (issuerKey) {
+            store(LAST_ISSUER_KEY, issuerKey);
+        } else {
+            remove(LAST_ISSUER_KEY);
+        }
+    }
 
     // ===== Space under the fixed bottom stack =====
     // The pill nav and the banners are fixed to the bottom of the screen. Their

@@ -10,7 +10,14 @@
 // Keyboard: Enter/Space or ArrowDown/ArrowUp on the button opens the menu
 // (focusing the first/last option), arrows move between options, Escape
 // closes and returns to the button. Tabbing out closes it (WCAG 2.1.2).
+//
+// Issuer mode: if nothing is preselected and this device opened a pas whose
+// issuer is one of the options (pwa.js stores its key), the dropdown is hidden
+// and only that hospital's card is shown. If its card can't be loaded, the
+// dropdown comes back.
 (function () {
+    var LAST_ISSUER_KEY = "mijnpas:last-issuer"; // written by pwa.js
+
     var root = document.querySelector("[data-hospital-select]");
     if (!root) return;
 
@@ -52,7 +59,10 @@
         load(option.href, name);
     }
 
-    function load(url, name) {
+    // `name` (optional): announced once the card is in; left out when the
+    // visitor didn't ask for it (issuer mode). `onError` (optional) replaces
+    // the default fallback, a full load of the same URL.
+    function load(url, name, onError) {
         var id = ++requestId;
         status.textContent = "";
         target.setAttribute("aria-busy", "true");
@@ -63,10 +73,16 @@
             if (id !== requestId) return;
             target.innerHTML = html;
             target.removeAttribute("aria-busy");
-            status.textContent = "Contactgegevens van " + name + " worden getoond.";
+            if (name) status.textContent = "Contactgegevens van " + name + " worden getoond.";
         }).catch(function () {
-            // Network or server error: the same URL as a full page still shows it.
-            if (id === requestId) location.href = url;
+            if (id !== requestId) return;
+            if (onError) {
+                target.removeAttribute("aria-busy");
+                onError();
+            } else {
+                // Network or server error: the same URL as a full page still shows it.
+                location.href = url;
+            }
         });
     }
 
@@ -128,4 +144,35 @@
     document.addEventListener("click", function (e) {
         if (!root.querySelector(".hospital-select").contains(e.target)) close(false);
     });
+
+    // ===== Issuer mode =====
+    // Storage can be blocked (private mode, site data off): then the dropdown stays.
+    function loadIssuerKey() {
+        try { return localStorage.getItem(LAST_ISSUER_KEY); } catch (e) { return null; }
+    }
+
+    var issuerKey = loadIssuerKey();
+    var issuerOption = issuerKey && options.filter(function (option) {
+        return option.dataset.issuerKey === issuerKey;
+    })[0];
+    // A preselected hospital (/app/help/contact/<key>/) was chosen on purpose.
+    var preselected = options.some(function (option) {
+        return option.hasAttribute("aria-current");
+    });
+
+    if (issuerOption && !preselected) {
+        var dropdownParts = [root.querySelector(".hospital-select__label"), root.querySelector(".hospital-select")];
+        var hint = target.innerHTML;
+
+        // Hidden right away, before the fetch, so the dropdown doesn't flash.
+        dropdownParts.forEach(function (el) { el.hidden = true; });
+        root.classList.add("contact-card__select--issuer");
+        target.innerHTML = "";
+
+        load(issuerOption.href, null, function () {
+            dropdownParts.forEach(function (el) { el.hidden = false; });
+            root.classList.remove("contact-card__select--issuer");
+            target.innerHTML = hint;
+        });
+    }
 })();

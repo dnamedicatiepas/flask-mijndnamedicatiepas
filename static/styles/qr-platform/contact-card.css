@@ -203,6 +203,16 @@
     margin-top: 16px;
 }
 
+/* Issuer mode (contact-card.js): the dropdown is hidden and only the issuer's
+   card is shown, centred like the left column. */
+.contact-card__select--issuer {
+    justify-content: center;
+}
+
+.contact-card__select--issuer .hospital-contact {
+    margin-top: 0;
+}
+
 .hospital-contact__hint {
     color: var(--color-ink-70);
     font-size: 1rem;
