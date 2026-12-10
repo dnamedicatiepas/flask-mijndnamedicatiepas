@@ -23,7 +23,7 @@
     /* The panel's own padding replaces `section { padding-bottom }`, and the
        photo bleeds ~50px above the panel, so a top margin is what separates it
        from the FAQ. */
-    margin: 120px auto 0;
+    margin: 50px auto 0;
     padding: 80px 80px 48px;
     border-radius: 24px;
     border: 1px solid var(--color-ink-10);
