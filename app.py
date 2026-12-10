@@ -79,7 +79,6 @@ QR_TABS = [
 #   spokesperson_phone
 #   hours              When the contact person can be reached.
 #   street, postcode_city  The address.
-# TODO: `hours` is the placeholder from the Figma design, not real data.
 PLACEHOLDER_HOURS = "Bereikbaar: maandag t/m vrijdag, 9.30 - 15.30 uur"
 ISSUERS = {
     "AmsterdamUMC": {
@@ -138,8 +137,6 @@ ISSUERS = {
         "street": "Heidelberglaan 25",
         "postcode_city": "3584 CS, Utrecht"
     },
-
-
 }
 
 
@@ -218,14 +215,18 @@ def render_page(template, active_nav, current_page="pas", page_title=None, **con
 
 # A Mijn Pas page: qr-platform/pages/mijn-pas/<page>.html, whose nav key is also
 # <page>. Each of these pages includes the issuer card, so `issuer` is passed on
-# full and AJAX loads alike. Extra keyword arguments are passed to the page.
+# full and AJAX loads alike. `issuer_key` (its ISSUERS key, or None) goes into
+# body[data-issuer-key], so the contact card on /app/help/ can show this pas's
+# issuer (see pwa.js and contact-card.js). Extra keyword arguments are passed
+# to the page.
 # The title names the tab, e.g. "Genoverzicht – Mijn Pas – DNAmedicatiepas",
 # so each page has its own (WCAG 2.4.2).
 def render_mijn_pas(page, encoded_profile, pas, **context):
     label = next(item["label"] for item in QR_NAV if item["key"] == page)
     return render_page(f"qr-platform/pages/mijn-pas/{page}.html", page,
                        page_title=f"{label} – Mijn Pas",
-                       encoded_profile=encoded_profile, issuer=get_issuer(pas), **context)
+                       encoded_profile=encoded_profile, issuer=get_issuer(pas),
+                       issuer_key=pas["lab"] if pas["lab"] in ISSUERS else None, **context)
 
 
 @app.context_processor

@@ -50,8 +50,11 @@
     {% endblock %}
 </head>
 {# data-pas-url: this pas's start page, for pwa.js. An opaque URL; the client
-   never decodes the profile in it. #}
-<body{% if encoded_profile %} data-pas-url="{{ url_for('medication', encoded_profile=encoded_profile) }}"{% endif %}>
+   never decodes the profile in it.
+   data-issuer-key: the pas's issuer (an ISSUERS key), which pwa.js remembers
+   so the contact card on /app/help/ can show it. #}
+<body{% if encoded_profile %} data-pas-url="{{ url_for('medication', encoded_profile=encoded_profile) }}"{% endif %}
+      {%- if encoded_profile and issuer_key %} data-issuer-key="{{ issuer_key }}"{% endif %}>
 {# As in shell.html: outside .page so its overflow: clip can't hide it.
    tabindex="-1" on <main> makes the skip actually move focus. #}
 <a class="skip-link" href="#inhoud">Ga direct naar de inhoud</a>

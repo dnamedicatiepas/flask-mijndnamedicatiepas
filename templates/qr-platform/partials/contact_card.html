@@ -13,6 +13,12 @@
   `selected_key` (optional) renders that hospital's card server-side, for a
   full load of /app/help/contact/<key>/.
 
+  Issuer mode: when nothing is preselected and this device has opened a pas
+  whose issuer is in ISSUERS (pwa.js stores its key), contact-card.js hides
+  the dropdown and shows only that hospital's card. Without a known issuer, or
+  without JS, the dropdown stays. Either way the consortium details on the
+  left are the same.
+
   Include it from qr-platform/pages/help.html; its styles are
   static/styles/qr-platform/contact-card.css.
 #}
@@ -58,7 +64,7 @@
                 {%- for key, hospital in hospitals.items() %}
                 <li>
                     <a class="hospital-select__option" href="{{ url_for('help_contact', issuer_key=key) }}"
-                       data-hospital-option
+                       data-hospital-option data-issuer-key="{{ key }}"
                        {%- if key == selected_key %} aria-current="true"{% endif %}>
                         <span>{{ hospital.name }}</span>
                         {# Not colour alone for the chosen one (WCAG 1.4.1). #}
