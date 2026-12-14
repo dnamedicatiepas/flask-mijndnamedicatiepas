@@ -1,0 +1,26 @@
+{% from "partials/macros.html" import cta_button %}
+
+{# The QR platform's 404: a fragment like the other pages, rendered by
+   not_found() in app.py through render_page(), so an in-app link to a missing
+   page (or a pas that doesn't decode) swaps it into #page instead of nesting
+   the public site's whole 404 document there. #}
+{% block page_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/not-found.css') }}">
+{% endblock %}
+{% block content %}
+    <div class="shell">
+        <section id="not-found">
+            <h1 class="display-heading">
+                <span class="display-heading__line">404 —</span>
+                <span class="display-heading__accent">pagina niet gevonden.</span>
+            </h1>
+
+            <p class="h2-caption">
+                Deze pagina bestaat niet (meer), of de link naar uw pas klopt niet. Scan de QR-code op uw pas
+                opnieuw of open uw laatst bekeken pas.
+            </p>
+
+            {{ cta_button("Naar mijn pas", url_for("app_launcher"), variant="dark") }}
+        </section>
+    </div>
+{% endblock %}
