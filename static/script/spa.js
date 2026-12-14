@@ -15,6 +15,13 @@
             headers["Content-Type"] = "application/x-www-form-urlencoded";
         }
         return fetch(url, {method: method, headers: headers, body: body}).then(function (res) {
+            // Not a render_page() fragment (an error page, a redirect, a route
+            // without render_page): let the browser load it as a real page
+            // instead of nesting a whole document in #page.
+            if (!res.headers.get("X-Fragment") || res.redirected) {
+                location.href = url;
+                return new Promise(function () {}); // never resolves: no swap
+            }
             // The server sends the new page's <title> along (render_page in app.py).
             var title = res.headers.get("X-Page-Title");
             return res.text().then(function (html) {

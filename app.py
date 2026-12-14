@@ -207,6 +207,9 @@ def render_page(template, active_nav, current_page="pas", page_title=None, **con
     if request.headers.get("X-Requested-With") == "fetch":
         response = make_response(render_template(template, **context))
         response.headers["X-Page-Title"] = quote(document_title)
+        # spa.js only swaps responses marked as fragments; anything else (a
+        # full page, an error page) it loads as a normal navigation instead.
+        response.headers["X-Fragment"] = "1"
     else:
         response = make_response(render_template("qr-platform/template.html", inner_template=template, **context))
     response.vary.add("X-Requested-With")
@@ -381,6 +384,13 @@ def pongs_profile(scheme, encoded_profile):
 @app.errorhandler(404)
 def not_found(e):
     # No current_page: neither nav tab is the page being shown.
+    # QR-platform URLs get the 404 inside the QR shell (or as a fragment for
+    # spa.js). "/app/", not "/app": that would also catch /apple-touch-icon.png.
+    if request.path.startswith("/app/"):
+        response = render_page("qr-platform/pages/404.html", None,
+                               current_page=None, page_title="Pagina niet gevonden")
+        response.status_code = 404
+        return response
     return render_template("pages/404.html"), 404
 
 
