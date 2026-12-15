@@ -1,5 +1,6 @@
 {#
-  The "Andere vragen?" contact card on /app/help/ (Figma 7769:227).
+  The "Andere vragen?" contact card on /app/help/ and on the FAQ page,
+  pages/faq.html (Figma 7769:227).
 
   Left:  the consortium's contact details (hard-coded for now).
   Right: a dropdown of the hospitals in ISSUERS (app.py, passed as
@@ -13,17 +14,20 @@
   `selected_key` (optional) renders that hospital's card server-side, for a
   full load of /app/help/contact/<key>/.
 
+  `issuer_mode` (optional, only /app/help/ sets it) turns on issuer mode. Left
+  out, the dropdown always shows and nothing is read from this device.
   Issuer mode: when nothing is preselected and this device has opened a pas
   whose issuer is in ISSUERS (pwa.js stores its key), contact-card.js hides
   the dropdown and shows only that hospital's card. Without a known issuer, or
   without JS, the dropdown stays. Either way the consortium details on the
   left are the same.
 
-  Include it from qr-platform/pages/help.html; its styles are
-  static/styles/qr-platform/contact-card.css.
+  The including page passes `hospitals` and links the styles,
+  static/styles/qr-platform/contact-card.css. id="contact" is the target of
+  in-page links to the card.
 #}
 {%- set selected = hospitals[selected_key] if selected_key else None %}
-<section class="contact-card" aria-labelledby="contact-card-title">
+<section class="contact-card" id="contact" aria-labelledby="contact-card-title">
     <div class="contact-card__intro">
         <div class="contact-card__lead">
             <h2 class="contact-card__title" id="contact-card-title">Andere vragen?</h2>
@@ -45,7 +49,7 @@
         </div>
     </div>
 
-    <div class="contact-card__select" data-hospital-select>
+    <div class="contact-card__select" data-hospital-select{% if issuer_mode %} data-issuer-mode{% endif %}>
         <p class="hospital-select__label" id="hospital-select-label">Ziekenhuis</p>
         <div class="hospital-select">
             {# The name is "Ziekenhuis, <value>" (WCAG 4.1.2 / 2.5.3). #}

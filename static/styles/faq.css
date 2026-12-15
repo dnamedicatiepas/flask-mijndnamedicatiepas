@@ -1,0 +1,77 @@
+/* The FAQ page (pages/faq.html, Figma 7871:37). Linked after styles.css, which
+   holds the questions (.faq-item) and the panel surface (.faq-category) shared
+   with partials/faq_section.html. */
+.faq-page {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 76px;
+    /* With main's 100px row gap: the design's ~197px above the contact card. */
+    padding-bottom: 100px;
+}
+
+/* ===== Hero ===== */
+.faq-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    text-align: center;
+}
+
+/* One centred line here, where the shared heading stacks its two parts; they
+   wrap under each other when the line doesn't fit. */
+.faq-hero .display-heading {
+    flex-flow: row wrap;
+    justify-content: center;
+    column-gap: clamp(9px, 2vw, 20px); /* scales with the heading */
+}
+
+.faq-hero .display-heading__line,
+.faq-hero .display-heading__accent {
+    line-height: 1.2;
+}
+
+.faq-hero .h2-caption {
+    max-width: 632px;
+}
+
+/* ===== Categories ===== */
+.faq-categories {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* 30px plus the 18px inside each question row is the design's 48px. */
+.faq-category {
+    padding: 40px 30px 24px;
+}
+
+/* Overrides the global h2. The side padding lines it up with the questions. */
+.faq-category__title {
+    margin-bottom: 16px;
+    padding-inline: 18px;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+/* The rows are 1220px wide; keep the answers at a readable line length. */
+.faq-category .faq-item__answer p {
+    max-width: 736px;
+}
+
+/* ===== Contact card ===== */
+/* With the footer's own 100px: the design's ~197px below the card. */
+.contact-card {
+    margin-bottom: 100px;
+}
+
+@media screen and (max-width: 800px) {
+    .faq-page {
+        gap: 48px;
+    }
+
+    .faq-category {
+        padding: 30px 12px 18px;
+    }
+}

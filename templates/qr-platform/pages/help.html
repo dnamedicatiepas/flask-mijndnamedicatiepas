@@ -39,6 +39,6 @@
             {{ logo_list("on-dark", issuers) }}
         </section>
         {% include "partials/faq_section.html" %}
-        {% include "qr-platform/partials/contact_card.html" %}
+        {% with issuer_mode=True %}{% include "qr-platform/partials/contact_card.html" %}{% endwith %}
     </div>
 {% endblock %}

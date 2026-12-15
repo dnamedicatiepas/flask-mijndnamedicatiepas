@@ -518,9 +518,19 @@ h2 {
     background-image: linear-gradient(180deg, rgba(29, 28, 26, 0.2) 0%, rgba(29, 28, 26, 0) 100%);
 }
 
-/* ===== Veelgestelde vragen (partials/faq_section.html) =====
+/* ===== Veelgestelde vragen (partials/faq_section.html, pages/faq.html) =====
    Rows and panel are translucent so the page's pastel gradient shows through
-   instead of sitting under an opaque grey/white card. */
+   instead of sitting under an opaque grey/white card. .faq-category is a panel
+   on the FAQ page; its layout is in styles/faq.css. */
+#veelgestelde-vragen,
+.faq-category {
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
 #veelgestelde-vragen {
     display: flex;
     justify-content: center;
@@ -532,11 +542,6 @@ h2 {
     max-width: 1080px;
     margin: 0 auto;
     padding: 30px;
-    border-radius: 24px;
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    background: rgba(255, 255, 255, 0.18);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
 }
 
 .faq-intro {

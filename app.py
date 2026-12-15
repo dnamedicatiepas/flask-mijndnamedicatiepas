@@ -37,14 +37,47 @@ NAV_TABS = [
     {"page": "professionals", "endpoint": "professionals", "label": "Voor Professionals"},
 ]
 
-# The "Veelgestelde Vragen" block, shared by the patients and professionals pages.
-FAQ_ITEMS = [
-    {"question": "Wie kan mijn gegevens inzien?", "answer": "De patiënt bepaalt zelf wie toestemming krijgt om de persoonlijke medicatieadviezen in te zien. Op de DNAmedicatiepas wordt niet bijgehouden welke geneesmiddelen worden gebruikt. Dit kan bij door eigen apotheker worden opgevraagd (medicatieoverzicht of medicijnpaspoort)."},
-    {"question": "Kan iedereen een medicatiepas krijgen?", "answer": "Op dit moment wordt gewerkt aan het automatiseren van de aanvraag voor de DNAmedicatiepas. Als dit gereed is, zullen nieuwe patienten van de klinische genetica van het Amsterdam UMC en hun ouders, die een uitgebreide DNA-analyse krijgen, standaard worden gevraagd of zij een DNAmedicatiepas willen."},
-    {"question": "Hoe vraag ik een pas aan?", "answer": "U kunt niet zelf een pas aanvragen. De klinisch geneticus biedt u de DNAmedicatiepas aan wanneer een uitgebreide DNA-analyse moet worden uitgevoerd."},
-    {"question": "Moet ik betalen voor een pas?", "answer": "De kosten van ca 500 euro worden vergoed door de zorgverzekeraar en belasten het jaarlijkse eigen risico."},
-    {"question": "Is mijn kaart beveiligd?", "answer": "Door middel van een QR-code zijn uw relevante DNA-gegevens op uw DNAmedicatiepas beveiligd. Gegevens die in het informatiesysteem van uw (huis)arts of apotheek worden opgeslagen zijn ook beveiligd."},
+# All FAQ questions, grouped by category. Questions with a "featured" number also
+# appear in the short "Veelgestelde Vragen" block (FAQ_ITEMS), at that position.
+# Start at 1: 0 counts as not featured.
+FAQ_CATEGORIES = [
+    {
+        "title": "Over de DNAmedicatiepas",
+        "items": [
+            {"question": "Moet ik betalen voor een pas?", "answer": "De kosten van ca 500 euro worden vergoed door de zorgverzekeraar en belasten het jaarlijkse eigen risico.", "featured": 3},
+            {"question": "Lorem Ipsum", "answer": "answer to Lorem Ipsum"}
+        ]
+    },
+    {
+        "title": "Pas Aanvragen",
+        "items": [
+            {"question": "Kan iedereen een medicatiepas krijgen?", "answer": "Op dit moment wordt gewerkt aan het automatiseren van de aanvraag voor de DNAmedicatiepas. Als dit gereed is, zullen nieuwe patienten van de klinische genetica van het Amsterdam UMC en hun ouders, die een uitgebreide DNA-analyse krijgen, standaard worden gevraagd of zij een DNAmedicatiepas willen.", "featured": 1},
+            {"question": "Hoe vraag ik een pas aan?", "answer": "U kunt niet zelf een pas aanvragen. De klinisch geneticus biedt u de DNAmedicatiepas aan wanneer een uitgebreide DNA-analyse moet worden uitgevoerd.", "featured": 2},
+            {"question": "Lorem Ipsum", "answer": "answer to Lorem Ipsum"}
+        ]
+    },
+    {
+        "title": "Privacy & veiligheid",
+        "items": [
+            {"question": "Is mijn kaart beveiligd?", "answer": "Door middel van een QR-code zijn uw relevante DNA-gegevens op uw DNAmedicatiepas beveiligd. Gegevens die in het informatiesysteem van uw (huis)arts of apotheek worden opgeslagen zijn ook beveiligd.", "featured": 5},
+            {"question": "Lorem Ipsum", "answer": "answer to Lorem Ipsum"}
+        ]
+    },
+    {
+        "title": "Bij de arts en apotheek",
+        "items": [
+            {"question": "Wie kan mijn gegevens inzien?", "answer": "De patiënt bepaalt zelf wie toestemming krijgt om de persoonlijke medicatieadviezen in te zien. Op de DNAmedicatiepas wordt niet bijgehouden welke geneesmiddelen worden gebruikt. Dit kan door uw eigen apotheker worden opgevraagd (medicatieoverzicht of medicijnpaspoort).", "featured": 4},
+            {"question": "Lorem Ipsum", "answer": "answer to Lorem Ipsum"}
+        ]
+    }
 ]
+
+# The "Veelgestelde Vragen" block, shared by the patients, professionals and help
+# pages: the featured questions, sorted by their "featured" number.
+FAQ_ITEMS = sorted(
+    (item for category in FAQ_CATEGORIES for item in category["items"] if item.get("featured")),
+    key=lambda item: item["featured"],
+)
 
 QR_NAV = [
     {"key": "medicatie", "label": "Medicatie", "endpoint": "medication"},
@@ -65,14 +98,16 @@ QR_TABS = [
 # the pas: the lab_table values in pongs-translation's translation/variants.py.
 # A lab without an entry here (e.g. "University of Florida") shows no card.
 # The same entries fill the hospital dropdown of the contact card on /app/help/
-# (qr-platform/partials/contact_card.html and hospital_contact.html).
+# (qr-platform/partials/contact_card.html and hospital_contact.html), and the
+# hospital logo strips (logo_list in partials/macros.html), in this order.
 #   name               Short name, used in the body text, the button label and
 #                      the dropdown.
-#   logo               Path under static/; a light logo, since the card is dark.
-#   logo_light         Path under static/; the dark logo for the white contact card.
+#   logo               Path under static/; a light logo, for dark backgrounds.
+#   logo_light         Path under static/; the dark logo, for light backgrounds.
 #   logo_alt           Full name, read out instead of the logo; also the
 #                      heading of the hospital's contact card.
-#   website            The issuer's website, opened from the card's button.
+#   website            The issuer's website, opened from the card's button and
+#                      the logo strips.
 # Optional, shown on the contact card when set:
 #   spokesperson       Contact person.
 #   spokesperson_email
@@ -93,16 +128,16 @@ ISSUERS = {
         "street": "Meibergdreef 9",
         "postcode_city": "1105 AZ, Amsterdam"
     },
-    "Erasmus MC": {
-        "name": "Erasmus MC",
-        "logo": "images/logos/on-dark/erasmusmc.svg",
-        "logo_light": "images/logos/on-light/erasmusmc.svg",
-        "logo_alt": "Erasmus MC",
-        "website": "https://www.erasmusmc.nl",
-        "hours": PLACEHOLDER_HOURS,
-        "street": "Dr. Molewaterplein 40",
-        "postcode_city": "3015 GD, Rotterdam"
-    },
+    # "Erasmus MC": {
+    #     "name": "Erasmus MC",
+    #     "logo": "images/logos/on-dark/erasmusmc.svg",
+    #     "logo_light": "images/logos/on-light/erasmusmc.svg",
+    #     "logo_alt": "Erasmus MC",
+    #     "website": "https://www.erasmusmc.nl",
+    #     "hours": PLACEHOLDER_HOURS,
+    #     "street": "Dr. Molewaterplein 40",
+    #     "postcode_city": "3015 GD, Rotterdam"
+    # },
     "LUMC": {
         "name": "LUMC",
         "logo": "images/logos/on-dark/lumc.svg",
@@ -234,7 +269,8 @@ def render_mijn_pas(page, encoded_profile, pas, **context):
 
 @app.context_processor
 def inject_globals():
-    return {"site_url": request.root_url, "nav_tabs": NAV_TABS, "faq_items": FAQ_ITEMS, "qr_tabs": QR_TABS}
+    return {"site_url": request.root_url, "nav_tabs": NAV_TABS, "faq_items": FAQ_ITEMS, "qr_tabs": QR_TABS,
+            "issuers": ISSUERS}
 
 
 # The Mijn Pas pages take the profile's scheme (v1 or v2) from the URL. Links
@@ -256,6 +292,16 @@ def patienten():
 @app.route("/voor-professionals/")
 def professionals():
     return render_template("pages/professionals.html", current_page="professionals")
+
+
+# The full FAQ page: every category in FAQ_CATEGORIES plus the contact card.
+# To move it, change only this path: every link to it uses url_for("faq").
+# `info_href` makes the header's and footer's "Informatie aanvragen" scroll to
+# the contact card on this page instead of opening /app/help/.
+@app.route("/faq/")
+def faq():
+    return render_template("pages/faq.html", current_page="patienten", faq_categories=FAQ_CATEGORIES,
+                           hospitals=ISSUERS)
 
 
 # here starts the app routing for the qr platform

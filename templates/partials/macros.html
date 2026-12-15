@@ -43,6 +43,23 @@
 
 
 {#
+  faq_item: one question with its answer, an entry of FAQ_CATEGORIES in app.py.
+  A native <details>/<summary>, so the open/closed state, keyboard support and
+  hiding closed answers from screen readers come from the browser. Used by
+  partials/faq_section.html and pages/faq.html; styled in styles.css.
+
+  {{ faq_item(item) }}
+#}
+{% macro faq_item(item) -%}
+<details class="faq-item">
+  <summary class="faq-item__question">{{ item.question }}</summary>
+  <div class="faq-item__answer">
+    <p class="body-text">{{ item.answer }}</p>
+  </div>
+</details>
+{%- endmacro %}
+
+{#
   logo_list: the row of partner hospital logos, each linking to the hospital's
   website in a new tab.
 

@@ -1,4 +1,4 @@
-// The hospital dropdown of the contact card on /app/help/
+// The hospital dropdown of the contact card on /app/help/ and the FAQ page
 // (templates/qr-platform/partials/contact_card.html).
 //
 // A disclosure: a button (aria-expanded) that shows a list of links, one per
@@ -11,7 +11,8 @@
 // (focusing the first/last option), arrows move between options, Escape
 // closes and returns to the button. Tabbing out closes it (WCAG 2.1.2).
 //
-// Issuer mode: if nothing is preselected and this device opened a pas whose
+// Issuer mode (only with data-issuer-mode, which /app/help/ sets; elsewhere the
+// dropdown always stays): if nothing is preselected and this device opened a pas whose
 // issuer is one of the options (pwa.js stores its key), the dropdown is hidden
 // and only that hospital's card is shown. If its card can't be loaded, the
 // dropdown comes back.
@@ -146,6 +147,8 @@
     });
 
     // ===== Issuer mode =====
+    if (!root.hasAttribute("data-issuer-mode")) return;
+
     // Storage can be blocked (private mode, site data off): then the dropdown stays.
     function loadIssuerKey() {
         try { return localStorage.getItem(LAST_ISSUER_KEY); } catch (e) { return null; }

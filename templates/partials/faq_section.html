@@ -1,10 +1,9 @@
 {#
-  The "Veelgestelde Vragen" block, identical on the patients and professionals
-  pages. Each question is a native <details>/<summary>, so the open/closed
-  state, keyboard support and hiding closed answers from screen readers come
-  from the browser. The questions are FAQ_ITEMS in app.py.
+  The "Veelgestelde Vragen" block, identical on the patients, professionals and
+  /app/help/ pages. The questions are FAQ_ITEMS in app.py: the featured ones
+  only. The button opens the page with all of them (pages/faq.html).
 #}
-{% from "partials/macros.html" import cta_button %}
+{% from "partials/macros.html" import cta_button, faq_item %}
 <section id="veelgestelde-vragen" aria-labelledby="faq-title">
     <div class="faq-intro">
         <h2 id="faq-title">Veelgestelde Vragen</h2>
@@ -18,13 +17,8 @@
     </div>
     <div class="faq-list">
         {%- for item in faq_items %}
-            <details class="faq-item">
-                <summary class="faq-item__question">{{ item.question }}</summary>
-                <div class="faq-item__answer">
-                    <p class="body-text">{{ item.answer }}</p>
-                </div>
-            </details>
+            {{ faq_item(item) }}
         {%- endfor %}
-        {{ cta_button("Bekijk alle veelgestelde vragen", "#", variant="dark", icon="plus") }}
+        {{ cta_button("Bekijk alle veelgestelde vragen", url_for("faq"), variant="dark", icon="plus") }}
     </div>
 </section>
