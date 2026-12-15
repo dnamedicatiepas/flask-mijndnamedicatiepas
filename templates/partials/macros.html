@@ -43,7 +43,7 @@
 
 
 {#
-  faq_item: one question with its answer, an entry of FAQ_CATEGORIES in app.py.
+  faq_item: one question with its answer, an entry of FAQ_CATEGORIES in content.py.
   A native <details>/<summary>, so the open/closed state, keyboard support and
   hiding closed answers from screen readers come from the browser. Used by
   partials/faq_section.html and pages/faq.html; styled in styles.css.
@@ -65,7 +65,7 @@
 
     theme    The background the logos are on: "on-dark" (shows each issuer's
              `logo`) or "on-light" (shows `logo_light`).
-    issuers  The ISSUERS dict from app.py, one logo per entry in that order.
+    issuers  The ISSUERS dict from content.py, one logo per entry in that order.
              inject_globals() puts it in every template's context, but an
              imported macro can't see the context, so pass it in.
 

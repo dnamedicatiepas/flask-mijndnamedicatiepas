@@ -8,12 +8,12 @@
         </a>
     </div>
     <div class="logo">
-        <a href="{{ url_for('patienten') }}">
+        <a href="{{ url_for('site.patienten') }}">
             <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="DNAmedicatiepas, naar de homepage">
         </a>
     </div>
     <div>
-        {{ cta_button("Informatie aanvragen", url_for('faq', _anchor='contact')) }}
+        {{ cta_button("Informatie aanvragen", url_for('site.faq', _anchor='contact')) }}
     </div>
 </footer>
 

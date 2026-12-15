@@ -22,7 +22,7 @@
     <meta name="theme-color" content="#FBF9FA">
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
 
-    {# PWA: the manifest is per pas (see manifest() in app.py); the apple-*
+    {# PWA: the manifest is per pas (see manifest() in blueprints/pwa.py); the apple-*
        tags are what iOS reads for "Zet op beginscherm".
        use-credentials: browsers fetch the manifest without cookies by
        default, which a proxy or tunnel that needs a cookie (e.g. ngrok's
@@ -30,7 +30,7 @@
        Pages without a pas (e.g. /app/help/) have no encoded_profile and skip
        the manifest, data-pas-url and the pill nav. #}
     {% if encoded_profile %}
-    <link rel="manifest" href="{{ url_for('manifest', encoded_profile=encoded_profile) }}" crossorigin="use-credentials">
+    <link rel="manifest" href="{{ url_for('pwa.manifest', encoded_profile=encoded_profile) }}" crossorigin="use-credentials">
     {% endif %}
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/pwa/apple-touch-icon.png') }}">
     <meta name="mobile-web-app-capable" content="yes">
@@ -53,7 +53,7 @@
    never decodes the profile in it.
    data-issuer-key: the pas's issuer (an ISSUERS key), which pwa.js remembers
    so the contact card on /app/help/ can show it. #}
-<body{% if encoded_profile %} data-pas-url="{{ url_for('medication', encoded_profile=encoded_profile) }}"{% endif %}
+<body{% if encoded_profile %} data-pas-url="{{ url_for('qr_platform.medication', encoded_profile=encoded_profile) }}"{% endif %}
       {%- if encoded_profile and issuer_key %} data-issuer-key="{{ issuer_key }}"{% endif %}>
 {# As in shell.html: outside .page so its overflow: clip can't hide it.
    tabindex="-1" on <main> makes the skip actually move focus. #}
@@ -113,7 +113,7 @@
 {#
   QR-PLATFORM SHELL
   -----------------
-  This is the outer layout. render_page() in app.py renders it on a normal
+  This is the outer layout. render_page() in rendering.py renders it on a normal
   (full) page load and passes the page to show as `inner_template`. On an
   AJAX request (header X-Requested-With: fetch) it skips this file and returns
   only the page fragment, which spa.js drops into <div id="page"> below.
@@ -166,6 +166,6 @@
 
 <script src="{{ url_for('static', filename='script/spa.js') }}"></script>
 <script src="{{ url_for('static', filename='script/medicatie.js') }}"></script>
-<script src="{{ url_for('static', filename='script/pwa.js') }}" data-sw-url="{{ url_for('service_worker') }}" data-sw-scope="{{ url_for('app_launcher') }}"></script>
+<script src="{{ url_for('static', filename='script/pwa.js') }}" data-sw-url="{{ url_for('pwa.service_worker') }}" data-sw-scope="{{ url_for('pwa.launcher') }}"></script>
 </body>
 </html>

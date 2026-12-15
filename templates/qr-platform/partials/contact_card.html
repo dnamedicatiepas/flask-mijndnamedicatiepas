@@ -3,7 +3,7 @@
   pages/faq.html (Figma 7769:227).
 
   Left:  the consortium's contact details (hard-coded for now).
-  Right: a dropdown of the hospitals in ISSUERS (app.py, passed as
+  Right: a dropdown of the hospitals in ISSUERS (content.py, passed as
          `hospitals`). Each option links to help_contact. Without JS that is a
          full load of the help page with the hospital preselected;
          static/script/contact-card.js instead fetches the fragment, swaps it
@@ -67,7 +67,7 @@
             <ul class="hospital-select__menu" id="hospital-options" role="list" aria-label="Ziekenhuizen" hidden data-hospital-menu>
                 {%- for key, hospital in hospitals.items() %}
                 <li>
-                    <a class="hospital-select__option" href="{{ url_for('help_contact', issuer_key=key) }}"
+                    <a class="hospital-select__option" href="{{ url_for('qr_platform.help_contact', issuer_key=key) }}"
                        data-hospital-option data-issuer-key="{{ key }}"
                        {%- if key == selected_key %} aria-current="true"{% endif %}>
                         <span>{{ hospital.name }}</span>

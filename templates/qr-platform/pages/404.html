@@ -1,7 +1,7 @@
 {% from "partials/macros.html" import cta_button %}
 
 {# The QR platform's 404: a fragment like the other pages, rendered by
-   not_found() in app.py through render_page(), so an in-app link to a missing
+   not_found() in errors.py through render_page(), so an in-app link to a missing
    page (or a pas that doesn't decode) swaps it into #page instead of nesting
    the public site's whole 404 document there. #}
 {% block page_css %}
@@ -20,7 +20,7 @@
                 opnieuw of open uw laatst bekeken pas.
             </p>
 
-            {{ cta_button("Naar mijn pas", url_for("app_launcher"), variant="dark") }}
+            {{ cta_button("Naar mijn pas", url_for("pwa.launcher"), variant="dark") }}
         </section>
     </div>
 {% endblock %}

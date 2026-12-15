@@ -22,7 +22,7 @@ from flask_sqlalchemy import SQLAlchemy
 from gstandaard.traversal import trav_prot, get_protocols, tsitnr2mfbpanrs, tsitnr2phenotype
 from gstandaard.utils import poms2med
 from translation.code import read_translation_table, alleles2tsitnr
-from translation.encoding import decode_variants, decode_alleles
+from translation.encoding import decode_variants, decode_alleles, encode_alleles
 from translation.haplotyping import vl2json, hap, vl2cov, vl2uncov
 from translation.variants import populate_variant_tables, version_table, lab_table
 
@@ -52,6 +52,25 @@ def get_pas(scheme, encoded_profile):
     if scheme == "v2":
         return _get_pas_v2(encoded_profile)
     raise Exception(f"Unknown scheme: {scheme}")
+
+
+def encode_v2_profile(version, lab, diplotypes):
+    """Encode (gene, allele_a, allele_b) diplotypes as a v2 profile.
+
+    The reverse of decoding in _get_pas_v2(). A diplotype that is not in the
+    translation table is left out of the profile.
+    """
+    translation_table = _read_translation_table(version)
+
+    alleles = []
+    for gene, allele_a, allele_b in diplotypes:
+        diplotype = {"gene": gene, "allele_a": allele_a, "allele_b": allele_b}
+        for index, row in enumerate(translation_table):
+            if row == row | diplotype:
+                alleles.append(index)
+                break
+
+    return encode_alleles(alleles, version, lab, len(translation_table)).decode()
 
 
 def _get_pas_v1(encoded_profile):

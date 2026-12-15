@@ -4,8 +4,8 @@ The mijndnamedicatiepas.nl website and the Mijn Pas pages a patient sees after s
 code on their DNA medication pass.
 
 The Mijn Pas pages run the PONGS procedure from
-[pongs-flask](https://git.lumc.nl/pongs/pongs-flask) in this application (`pongs.py`): decode the
-profile in the URL, determine the diplotype per gene, translate it to a G-Standaard thesaurus item
+[pongs-flask](https://git.lumc.nl/pongs/pongs-flask) in this application
+(`mijndnamedicatiepas/pongs.py`): decode the profile in the URL, determine the diplotype per gene, translate it to a G-Standaard thesaurus item
 number (`tsitnr`) and evaluate the G-Standaard pharmacogenetics protocols. It uses the same
 packages and data repositories as pongs-flask.
 
@@ -81,6 +81,27 @@ Run the application:
 To use other locations, put these keys in a Python file and set `MIJNDNAMEDICATIEPAS_CONF` to its
 absolute path.
 
+## Code structure
+
+`app.py` only starts the application; the code is in the `mijndnamedicatiepas` package.
+
+| Module | |
+|---|---|
+| `__init__.py` | `create_app()`: configuration, blueprints, template globals |
+| `blueprints/site.py` | The public website: `/`, `/voor-professionals/`, `/faq/` |
+| `blueprints/qr_platform.py` | Mijn Pas and "Informatie & Contact", under `/app/` |
+| `blueprints/pwa.py` | The manifest, service worker, launcher and offline page, under `/app/` |
+| `blueprints/profiles.py` | The pongs-flask URLs `/v1/...` and `/v2/...`, and the URL generator |
+| `content.py` | The FAQ and the hospitals (`ISSUERS`) |
+| `navigation.py` | The header tabs and the Mijn Pas tabs |
+| `pas.py` | Loads (and caches) a pas and prepares it for the templates |
+| `pongs.py` | The PONGS procedure |
+| `rendering.py` | `render_page()`: a QR-platform page as a full page or a fragment |
+| `errors.py` | The 404 pages |
+
+Endpoint names start with the blueprint's name: `url_for("site.faq")`,
+`url_for("qr_platform.medication", ...)`, `url_for("pwa.launcher")`.
+
 ## Mijn Pas URLs
 
 | Route | Page |
@@ -149,7 +170,7 @@ Known weak spots (not fixed yet):
 
 - **New HTML with old CSS/JS for one visit.** Static URLs carry no version, so after a deploy the
   first visit can combine new HTML with the saved old CSS/JS. Fix: version every static URL (e.g.
-  `styles.css?v=<modification time>`, added in `app.py` through a `url_defaults` hook for
+  `styles.css?v=<modification time>`, added in `create_app()` through a `url_defaults` hook for
   `static`), so a changed file gets a new URL and is never served from an old copy.
 - **Bumping `VERSION` also deletes the saved pas pages.** All caches, including `pages` and
   `fragments`, are named with `VERSION`. A patient who gets the update and goes offline before the

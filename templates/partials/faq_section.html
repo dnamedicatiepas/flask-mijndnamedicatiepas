@@ -1,6 +1,6 @@
 {#
   The "Veelgestelde Vragen" block, identical on the patients, professionals and
-  /app/help/ pages. The questions are FAQ_ITEMS in app.py: the featured ones
+  /app/help/ pages. The questions are FAQ_ITEMS in content.py: the featured ones
   only. The button opens the page with all of them (pages/faq.html).
 #}
 {% from "partials/macros.html" import cta_button, faq_item %}
@@ -19,6 +19,6 @@
         {%- for item in faq_items %}
             {{ faq_item(item) }}
         {%- endfor %}
-        {{ cta_button("Bekijk alle veelgestelde vragen", url_for("faq"), variant="dark", icon="plus") }}
+        {{ cta_button("Bekijk alle veelgestelde vragen", url_for("site.faq"), variant="dark", icon="plus") }}
     </div>
 </section>

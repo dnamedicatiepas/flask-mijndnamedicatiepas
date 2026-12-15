@@ -33,7 +33,7 @@
 {# The logo and the "DNAmedicatiepas website" button both lead to the patients
    page. That page is not under /app/, so it needs internet. #}
 {% block logo %}
-    <a href="{{ url_for('patienten') }}">
+    <a href="{{ url_for('site.patienten') }}">
         <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="DNAmedicatiepas, naar de homepage">
     </a>
 {% endblock %}
@@ -94,7 +94,7 @@
 
         <div class="launcher-no-pas">
             <p>Nog geen DNAmedicatiepas?</p>
-            {{ cta_button("DNAmedicatiepas website", url_for("patienten")) }}
+            {{ cta_button("DNAmedicatiepas website", url_for("site.patienten")) }}
         </div>
     </section>
 {% endblock %}

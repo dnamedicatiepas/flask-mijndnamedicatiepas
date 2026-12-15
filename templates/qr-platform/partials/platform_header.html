@@ -1,7 +1,7 @@
 {#
   The gradient bar at the top of the page, the decorative DNA text behind it
   and the QR-platform nav. The tab whose `page` equals `current_page` (set by
-  render_page) is marked active. Tabs come from QR_TABS in app.py; a tab
+  render_page) is marked active. Tabs come from QR_TABS in navigation.py; a tab
   without an endpoint is shown but not linked.
 #}
 {% from "partials/macros.html" import cta_button %}
@@ -11,7 +11,7 @@
 <header class="site-header shell">
     <nav id="nav" aria-label="Hoofdmenu">
         <div class="logo nav-item">
-            <a href="{{ url_for('patienten') }}">
+            <a href="{{ url_for('site.patienten') }}">
                 <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="DNAmedicatiepas, naar de homepage">
             </a>
         </div>
@@ -25,7 +25,7 @@
                             (e.g. help) it goes to the launcher, which reopens
                             the pas last viewed on this device. #}
                         {%- if tab.page == "pas" %}
-                            {%- set href = url_for(tab.endpoint, encoded_profile=encoded_profile) if encoded_profile else url_for("app_launcher") %}
+                            {%- set href = url_for(tab.endpoint, encoded_profile=encoded_profile) if encoded_profile else url_for("pwa.launcher") %}
                         {%- elif tab.endpoint %}
                             {%- set href = url_for(tab.endpoint) %}
                         {%- endif %}
@@ -43,7 +43,7 @@
         </div>
 
         <div class="nav-item hide-on-mobile">
-            {{ cta_button("DNAmedicatiepas website", url_for('patienten')) }}
+            {{ cta_button("DNAmedicatiepas website", url_for('site.patienten')) }}
         </div>
     </nav>
 </header>

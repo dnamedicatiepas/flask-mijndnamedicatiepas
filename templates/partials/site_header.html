@@ -2,7 +2,7 @@
   The gradient bar at the top of the page, the decorative DNA text behind it
   and the main nav. The tab whose `page` equals `current_page` (passed by the
   route) is marked active; without current_page (the 404 page) neither is.
-  Tabs come from NAV_TABS in app.py.
+  Tabs come from NAV_TABS in navigation.py.
 #}
 {% from "partials/macros.html" import cta_button %}
 <div class="border-top"></div>
@@ -11,7 +11,7 @@
 <header class="site-header shell">
     <nav id="nav" aria-label="Hoofdmenu">
         <div class="logo nav-item">
-            <a href="{{ url_for('patienten') }}">
+            <a href="{{ url_for('site.patienten') }}">
                 <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="DNAmedicatiepas, naar de homepage">
             </a>
         </div>
@@ -31,7 +31,7 @@
         </div>
 
         <div class="nav-item hide-on-mobile">
-            {{ cta_button("Informatie aanvragen", url_for('faq', _anchor='contact')) }}
+            {{ cta_button("Informatie aanvragen", url_for('site.faq', _anchor='contact')) }}
         </div>
     </nav>
 </header>
