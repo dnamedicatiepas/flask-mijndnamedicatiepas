@@ -10,7 +10,11 @@
 #}
 <div class="pwa-banners">
     <div class="pwa-banner pwa-banner--offline" data-pwa-offline role="status" hidden>
-        <i class="fa-light fa-wifi-slash" aria-hidden="true"></i>
+        {# Font Awesome Free has no wifi-slash: a wifi with a slash stacked on it. #}
+        <span class="fa-stack pwa-banner__offline-icon" aria-hidden="true">
+            <i class="fa-solid fa-wifi fa-stack-1x"></i>
+            <i class="fa-solid fa-slash fa-stack-1x"></i>
+        </span>
         <p>
             U bent offline. U ziet de opgeslagen gegevens<span data-pwa-synced-text hidden> van <span data-pwa-synced></span></span>.
         </p>
@@ -22,14 +26,14 @@
             <h2 class="pwa-banner__title" id="pwa-install-title">Mijn Pas als app</h2>
             <p data-pwa-install-hint="prompt" hidden>Uw adviezen altijd bij de hand, ook zonder internet.</p>
             <p data-pwa-install-hint="ios" hidden>
-                Tik op <i class="fa-light fa-arrow-up-from-bracket" aria-hidden="true"></i><span class="visually-hidden">Deel</span>
+                Tik op <i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i><span class="visually-hidden">Deel</span>
                 en kies <strong>Zet op beginscherm</strong>. Ook zonder internet.
             </p>
         </div>
         <div class="pwa-banner__actions">
             <button type="button" class="pwa-banner__button" data-pwa-install-button hidden>Installeren</button>
             <button type="button" class="pwa-banner__close" data-pwa-install-close aria-label="Sluiten">
-                <i class="fa-light fa-xmark" aria-hidden="true"></i>
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
         </div>
     </section>

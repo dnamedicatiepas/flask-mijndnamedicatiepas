@@ -1,11 +1,17 @@
 /* ===== Page layout ===== */
-/* The public site spaces its sections with `main { gap: 100px }`, but here
-   they sit in a wrapper inside the QR template's #page, so give the wrapper
-   the same gap. */
+/* The sections sit in a wrapper inside the QR template's #page, not directly
+   in <main>, so the wrapper gets the same 12-column grid as `.page--grid main`
+   on the landing pages. The shared FAQ (subgrid) and Meer weten rules in
+   styles.css then line up with the same columns. */
 .help-page {
-    display: flex;
-    flex-direction: column;
-    gap: 100px;
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    row-gap: 100px;
+}
+
+.help-page > section {
+    grid-column: 1 / -1;
 }
 
 /* ===== Meer weten (dark call-to-action panel on both pages) ===== */
@@ -17,7 +23,7 @@
     /* The panel's own padding replaces `section { padding-bottom }`, and the
        photo bleeds ~50px above the panel, so a top margin is what separates it
        from the FAQ. */
-    margin: 120px auto 0;
+    margin: 50px auto 0;
     padding: 80px 80px 48px;
     border-radius: 24px;
     border: 1px solid var(--color-ink-10);
@@ -121,28 +127,7 @@
 
 .mw-logos img {
     display: block;
-    width: auto;
-    /* The per-logo heights below give each image a natural width that is wider
-       than a grid cell on a phone. Cap the width and let object-fit letterbox it
-       rather than stretch the logo out of shape. */
-    max-width: 100%;
-    object-fit: contain;
-}
-
-.mw-logos li:nth-child(1) img {
-    height: 27px;
-}
-
-.mw-logos li:nth-child(2) img {
-    height: 36px;
-}
-
-.mw-logos li:nth-child(3) img {
-    height: 40px;
-}
-
-.mw-logos li:nth-child(4) img {
-    height: 48px;
+    /* The size is set in styles.css, which this page loads too. */
 }
 
 /* Clips .card__glow to the panel's rounded box. #meer-weten itself must stay

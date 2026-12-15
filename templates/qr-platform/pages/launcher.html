@@ -1,10 +1,14 @@
 {% extends "qr-platform/standalone.html" %}
+{% from "partials/macros.html" import cta_button %}
 
 {#
   /app/: opens the pas last viewed on this device. pwa.js stores its URL
   under "mijnpas:last" on every Mijn Pas page; the profile in it is never
   decoded here. Without a stored pas (a new device, or an iOS home-screen app
-  that was not installed from a pas) it asks to scan the QR code.
+  that was not installed from a pas) it explains how to scan the QR code.
+
+  Figma: mobile 7903:156, desktop 7905:161. Layout notes are with the
+  launcher rules in styles/qr-platform/styles.css.
 #}
 {% block head %}
     <script>
@@ -15,19 +19,82 @@
             if (last && last.charAt(0) === "/" && last.charAt(1) !== "/") location.replace(last);
         })();
     </script>
+    <link href="https://fonts.googleapis.com/css?family=IBM+Plex+Mono" rel="stylesheet">
 {% endblock %}
 
-{# The launcher shows only the logo and the QR-code text: a larger logo,
-   centred above it. #}
+{% block page_class %} page--grid page--launcher{% endblock %}
+
 {% block header_class %} site-header--centered{% endblock %}
 
-{% block content %}
-    <h1 class="display-heading">
-        <span class="display-heading__line">Mijn Pas</span>
-        <span class="display-heading__accent">scan uw QR-code.</span>
-    </h1>
-    <p class="h2-caption">
-        Scan de QR-code op uw DNAmedicatiepas met de camera van uw telefoon om uw persoonlijke
-        medicatieadviezen te bekijken.
-    </p>
+{% block background %}
+    <div class="background-text background-text--hero" aria-hidden="true"></div>
+{% endblock %}
+
+{# The logo and the "DNAmedicatiepas website" button both lead to the patients
+   page. That page is not under /app/, so it needs internet. #}
+{% block logo %}
+    <a href="{{ url_for('patienten') }}">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="DNAmedicatiepas, naar de homepage">
+    </a>
+{% endblock %}
+
+{% block main %}
+    {# One entry per "Launcher / Stap" (Figma 7903:147). #}
+    {%- set steps = [
+        ("Open de camera", "Gebruik de gewone camera-app van uw telefoon. Een aparte app is niet nodig."),
+        ("Richt op de QR-code", "De QR-code staat op uw DNAmedicatiepas. Houd de pas stil tot er een melding verschijnt."),
+        ("Tik op de melding", "Uw persoonlijke medicatieadviezen openen direct in Mijn Pas."),
+    ] %}
+
+    <section class="launcher-hero">
+        <div class="launcher-hero__intro">
+            <h1 class="launcher-hero__title">Scan uw <span class="launcher-hero__accent">QR-code</span></h1>
+            <p class="launcher-hero__body">
+                Scan de QR-code op uw DNAmedicatiepas met de camera van uw telefoon om uw persoonlijke
+                medicatieadviezen te bekijken.
+            </p>
+        </div>
+
+        <div class="launcher-hero__visual">
+            <img src="{{ url_for('static', filename='images/Pas met QR-code.webp') }}" width="2240" height="1920"
+                 alt="Een telefooncamera die de QR-code op een DNAmedicatiepas scant.">
+        </div>
+    </section>
+
+    <section class="launcher-steps" aria-labelledby="launcher-steps-title">
+        {# A card around heading and steps on phones; from 1001px it is
+           display: contents and the heading moves to the left column. #}
+        <div class="launcher-steps__card">
+            <h2 id="launcher-steps-title" class="launcher-steps__title"><span class="launcher-steps__line">Zo opent u</span> uw pas</h2>
+
+            {# role="list": Safari drops list semantics from list-style: none lists. #}
+            <ol class="launcher-steps__list" role="list">
+                {%- for title, body in steps %}
+                    <li class="launcher-step">
+                        {# The <ol> already numbers the steps for screen readers. #}
+                        <span class="launcher-step__number" aria-hidden="true">{{ loop.index }}</span>
+                        <div class="launcher-step__text">
+                            <h3 class="launcher-step__title">{{ title }}</h3>
+                            <p class="launcher-step__body">{{ body }}</p>
+                        </div>
+                    </li>
+                {%- endfor %}
+            </ol>
+        </div>
+
+        <div class="launcher-notice">
+            <img src="{{ url_for('static', filename='images/qr-platform/icon-mobile-screen.svg') }}"
+                 width="24" height="24" alt="">
+            <p>
+                Na de eerste scan onthoudt
+                <span class="launcher-notice__phone">deze telefoon</span><span class="launcher-notice__device">dit apparaat</span>
+                uw pas. Mijn Pas opent dan direct uw adviezen, ook zonder internet.
+            </p>
+        </div>
+
+        <div class="launcher-no-pas">
+            <p>Nog geen DNAmedicatiepas?</p>
+            {{ cta_button("DNAmedicatiepas website", url_for("patienten")) }}
+        </div>
+    </section>
 {% endblock %}

@@ -5,6 +5,8 @@
 {% block description %}Betrouwbare medicatiebeslissingen, onderbouwd door DNA. De adviezen op de DNAmedicatiepas komen
     van de Dutch Working Group on Pharmacogenetics en zijn beschikbaar via de G-standaard.{% endblock %}
 
+{% block page_class %} page--grid{% endblock %}
+
 {% block page_css %}
     <link rel="stylesheet" href="{{ url_for('static', filename='styles/professionals.css') }}">
 {% endblock %}
@@ -29,7 +31,7 @@
                 <span class="edge-bar"></span>
             </div>
             <div class="pas-panel">
-                <img src="{{ url_for('static', filename='images/tablet-mockup.svg') }}"
+                <img src="{{ url_for('static', filename='images/tablet-mockup.webp') }}"
                      alt="Tablet met een voorbeeld van een DNA-medicatieadvies">
             </div>
         </div>
@@ -64,11 +66,11 @@
                     zodat u in het vervolg automatisch wordt gewaarschuwd.
                 </p>
 
-                {{ cta_button("Bekijk een advies-voorbeeld", "#", variant="dark") }}
+                {{ cta_button("Bekijk een advies-voorbeeld", url_for('medication', scheme='v1', encoded_profile='cDFsAQAR0VERERERHREREREdERERERERERERERVR'), variant="dark") }}
             </div>
         </div>
-        <div>
-            {{ logo_list("on-light", ["amsterdam-umc", "lumc", "maasstad", "prinses-maxima"]) }}
+        <div class="explanation-logos">
+            {{ logo_list("on-light", issuers) }}
         </div>
     </section>
 
@@ -87,7 +89,7 @@
                 </p>
             </div>
             <div id="initiative-image">
-                <img src="{{ url_for('static', filename='images/dna-medicatie-pas-badge.svg') }}"
+                <img src="{{ url_for('static', filename='images/dna-medicatie-pas-badge.webp') }}"
                      alt="DNAmedicatiepas badge houder">
             </div>
         </div>
@@ -100,9 +102,9 @@
                     <p class="stat-card__number">-30%</p>
                     {# The hidden text tells the two "Bron: PubMed" links apart for screen
                        readers. The wrapper keeps it out of the link's flex layout. #}
-                    <a class="stat-card__source" href="#">
+                    <a class="stat-card__source" href="https://pubmed.ncbi.nlm.nih.gov/36739136/">
                         <span>Bron: PubMed<span class="visually-hidden">, Europese studie naar ernstige bijwerkingen</span></span>
-                        <i class="fa-light fa-arrow-up-right" aria-hidden="true"></i>
+                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
                     </a>
                 </div>
                 <p class="stat-card__body">
@@ -116,9 +118,9 @@
                 <p class="stat-card__quote">
                     “In een Amerikaanse studie waren aanzienlijke besparingen in zorgkosten gerealiseerd.”
                 </p>
-                <a class="stat-card__source" href="#">
+                <a class="stat-card__source" href="https://pubmed.ncbi.nlm.nih.gov/36739136/">
                     <span>Bron: PubMed<span class="visually-hidden">, Amerikaanse studie naar zorgkosten</span></span>
-                    <i class="fa-light fa-arrow-up-right" aria-hidden="true"></i>
+                    <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
                 </a>
             </article>
         </div>
@@ -129,7 +131,7 @@
     <section id="meer-weten">
         <div class="background-text background-text--on-dark" aria-hidden="true"></div>
 
-        <img class="mw-photo" src="{{ url_for('static', filename='images/meer-weten/nurse-mw.svg') }}" alt="Een dokter">
+        <img class="mw-photo" src="{{ url_for('static', filename='images/meer-weten/doctor-mw.webp') }}" alt="Een dokter">
         <div class="mw-scrim" aria-hidden="true"></div>
 
         <div class="mw-content">
@@ -141,6 +143,6 @@
             </p>
         </div>
 
-        {{ logo_list("on-dark") }}
+        {{ logo_list("on-dark", issuers) }}
     </section>
 {% endblock %}

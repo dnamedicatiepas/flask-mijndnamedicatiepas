@@ -37,6 +37,12 @@
        #meer-weten swaps in paper for its dark panel. */
     --focus-ring: 2px solid var(--color-ink);
 
+    /* The 12-column grid from the Figma designs: 1280px of content (128px
+       margins on the 1536px frame), 4px gutters. See .page--grid. */
+    --grid-columns: 12;
+    --grid-gutter: 4px;
+    --grid-max: 1280px;
+
     --font-sans: "Switzer", sans-serif;
     --font-mono: "IBM Plex Mono", monospace;
 
@@ -178,6 +184,42 @@ section {
     padding-bottom: 100px;
 }
 
+/* Opt-in 12-column grid (a page sets {% block page_class %} page--grid). The
+   shell is capped at --grid-max, so header, main and footer share the design's
+   column edges; main lays its sections on the columns and a section passes them
+   on to its children with `grid-template-columns: subgrid`. Below ~1420px the
+   shell is the same 90% as on other pages. */
+.page--grid {
+    /* A container so cqw is the page width. vw would include the scrollbar
+       and push bleeds a few pixels past the screen edge. */
+    container-type: inline-size;
+    /* Shell edge to screen edge, for blocks that bleed past the grid. */
+    --grid-bleed: calc((100cqw - min(var(--grid-max), 90cqw)) / 2);
+}
+
+.page--grid .shell {
+    width: min(var(--grid-max), 90%);
+}
+
+.page--grid main {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    row-gap: 100px;
+}
+
+.page--grid main > section {
+    grid-column: 1 / -1;
+}
+
+/* The nav items' 12px padding would put the logo and the CTA inside the outer
+   column edges; pull the row out so what you see lines up with the grid. */
+@media screen and (min-width: 801px) {
+    .page--grid #nav {
+        margin-inline: -12px;
+    }
+}
+
 .site-footer {
     margin-top: 100px;
 }
@@ -194,14 +236,32 @@ section {
 }
 
 /* ===== Nav (partials/site_header.html) ===== */
-/* Wraps only when the three items don't fit (e.g. just above 800px with
-   enlarged text spacing); otherwise .page's clip would cut off the CTA. */
+/* The flex base is the phone layout (stacked in the 800px query); from 801px
+   the grid below takes over. */
 #nav {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     row-gap: 16px;
     padding-bottom: 100px;
+}
+
+/* Logo | toggle | CTA on 1fr | auto | 1fr, so the toggle is at the true
+   centre; space-between only centred it when logo and CTA were equally wide. */
+@media screen and (min-width: 801px) {
+    #nav {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+    }
+
+    #nav > .logo {
+        justify-self: start;
+    }
+
+    #nav > :last-child {
+        justify-self: end;
+    }
 }
 
 .nav-item {
@@ -223,6 +283,11 @@ section {
    focus ring wouldn't wrap the image. */
 .logo a {
     display: inline-block;
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
 }
 
 .segmented-toggle {
@@ -450,12 +515,22 @@ h2 {
     left: 0;
     right: 0;
     z-index: -1;
-    background-image: linear-gradient(180deg, rgba(29, 28, 26, 0.42) 0%, rgba(29, 28, 26, 0) 100%);
+    background-image: linear-gradient(180deg, rgba(29, 28, 26, 0.2) 0%, rgba(29, 28, 26, 0) 100%);
 }
 
-/* ===== Veelgestelde vragen (partials/faq_section.html) =====
+/* ===== Veelgestelde vragen (partials/faq_section.html, pages/faq.html) =====
    Rows and panel are translucent so the page's pastel gradient shows through
-   instead of sitting under an opaque grey/white card. */
+   instead of sitting under an opaque grey/white card. .faq-category is a panel
+   on the FAQ page; its layout is in styles/faq.css. */
+#veelgestelde-vragen,
+.faq-category {
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
 #veelgestelde-vragen {
     display: flex;
     justify-content: center;
@@ -467,11 +542,6 @@ h2 {
     max-width: 1080px;
     margin: 0 auto;
     padding: 30px;
-    border-radius: 24px;
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    background: rgba(255, 255, 255, 0.18);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
 }
 
 .faq-intro {
@@ -593,6 +663,10 @@ h2 {
     z-index: 1;
     bottom: 0;
     max-width: none;
+    /* The box set by page stylesheets (e.g. width 41.56% x height 120%) is not
+       square, so a raster photo would stretch. Keep its aspect ratio, as the
+       SVG on the help page does via its default `preserveAspectRatio`. */
+    object-fit: contain;
     pointer-events: none;
     user-select: none;
 }
@@ -656,35 +730,58 @@ h2 {
 
 .mw-logos img {
     display: block;
-    width: auto;
-    /* The per-logo heights below give each image a natural width that is wider
-       than a grid cell on a phone. Cap the width and let object-fit letterbox it
-       rather than stretch the logo out of shape. */
+    width: 120px;
     max-width: 100%;
+    max-height: 56px;
+    height: 45px;
     object-fit: contain;
 }
 
-.mw-logos li:nth-child(1) img {
-    height: 27px;
+/* Block, so the focus ring wraps the image rather than an inline line box. */
+.mw-logos__link {
+    display: block;
+    border-radius: 4px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
-.mw-logos li:nth-child(2) img {
-    height: 36px;
+/* A slight lift and fade to show the logo is a link. The reduced-motion rule
+   at the top of this file cuts the transition short. */
+.mw-logos__link:hover {
+    transform: translateY(-2px) scale(1.04);
+    opacity: 0.8;
 }
 
-.mw-logos li:nth-child(3) img {
-    height: 40px;
-}
-
-.mw-logos li:nth-child(4) img {
-    height: 48px;
-}
-
-/* ===== Footer (partials/site_footer.html) ===== */
+/* ===== Footer (partials/site_footer.html, qr-platform/partials/platform_footer.html) =====
+   1fr | auto | 1fr: the side tracks are always equal, so the logo is at the
+   true centre whatever the side blocks' widths, even with no CTA (platform
+   footer). Phones keep the stacked flex layout below. */
 .site-footer {
     display: flex;
-    justify-content: space-around;
     align-items: center;
+}
+
+@media screen and (min-width: 801px) {
+    .site-footer {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+    }
+
+    /* Copyright on the grid's left edge, the CTA on its right edge, as the
+       header's logo and CTA. */
+    .site-footer > * {
+        justify-self: start;
+    }
+
+    /* Explicit column, so the logo keeps the middle track when it is the
+       last child (platform footer). */
+    .site-footer > .logo {
+        grid-column: 2;
+        justify-self: center;
+    }
+
+    .site-footer > .logo ~ * {
+        justify-self: end;
+    }
 }
 
 @media screen and (max-width: 1000px) {
@@ -761,5 +858,100 @@ h2 {
         flex-direction: column;
         gap: 24px;
         text-align: center;
+    }
+}
+
+/* ===== Shared blocks on the 12-column grid (.page--grid pages) =====
+   Last in the file, and one class more specific than the rules above, so these
+   win over the shared FAQ and Meer-weten layout, breakpoints included. */
+
+/* FAQ: full grid width, intro on columns 1-5, questions on 6-12. On a subgrid
+   the panel's padding only insets the outer columns, so the question column
+   still starts on a page column edge. */
+.page--grid #veelgestelde-vragen {
+    display: grid;
+    grid-template-columns: subgrid;
+    gap: 64px var(--grid-gutter);
+    max-width: none;
+    padding: 48px;
+}
+
+.page--grid .faq-intro {
+    grid-column: 1 / 6;
+}
+
+.page--grid .faq-list {
+    grid-column: 6 / -1;
+}
+
+/* Meer weten: as in the design, the panel runs to 4px from the screen edges
+   (at most 1528px). Border plus side padding is exactly the shell-to-panel
+   distance, so its own 12 columns are the page's columns again. */
+.page--grid #meer-weten {
+    --mw-width: min(1528px, 100cqw - 8px);
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    width: var(--mw-width);
+    margin-inline: calc((100% - var(--mw-width)) / 2);
+    padding-inline: calc((var(--mw-width) - 100%) / 2 - 1px);
+}
+
+.page--grid .mw-content {
+    grid-column: 1 / 7;
+    display: grid;
+    grid-template-columns: subgrid;
+    max-width: none;
+}
+
+.page--grid .mw-title {
+    grid-column: 1 / -1;
+}
+
+.page--grid .mw-body {
+    grid-column: 1 / 6;
+    max-width: none;
+}
+
+.page--grid .mw-content .cta-button {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+
+.page--grid #meer-weten .mw-logos {
+    grid-column: 1 / -1;
+}
+
+@media screen and (max-width: 1000px) {
+    .page--grid .faq-intro {
+        grid-column: 1 / 7;
+    }
+
+    .page--grid .faq-list {
+        grid-column: 7 / -1;
+    }
+
+    /* The photo is hidden from here, so the panel just fills the shell again
+       with the shared phone padding. */
+    .page--grid #meer-weten {
+        width: auto;
+        margin-inline: 0;
+        padding-inline: 24px;
+    }
+
+    .page--grid .mw-content,
+    .page--grid .mw-body {
+        grid-column: 1 / -1;
+    }
+}
+
+@media screen and (max-width: 800px) {
+    .page--grid .faq-intro,
+    .page--grid .faq-list {
+        grid-column: 1 / -1;
+    }
+
+    .page--grid #veelgestelde-vragen {
+        padding: 30px;
     }
 }

@@ -10,11 +10,15 @@ import pongs
 
 app = Flask(__name__)
 
+# Temporary while running under /new
+from werkzeug.middleware.proxy_fix import ProxyFix
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_prefix=1)
+
 # The data sources of the PONGS procedure (see pongs.py and the README). The
 # defaults expect the G-Standaard database in instance/ and the koppelingen and
 # locus_definitions repositories next to this one. A config file named by the
 # MIJNDNAMEDICATIEPAS_CONF environment variable (an absolute path) overrides them.
-_workspace_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_workspace_dir = os.path.dirname(os.path.abspath(__file__))
 app.config.from_mapping(
     SQLALCHEMY_DATABASE_URI="sqlite:///" + os.path.join(app.instance_path, "gstandaard.db").replace("\\", "/"),
     TRANSLATION_TABLES_DIR=os.path.join(_workspace_dir, "koppelingen", "vertaling_haplotypes_tsitnrs"),
@@ -24,7 +28,7 @@ app.config.from_envvar("MIJNDNAMEDICATIEPAS_CONF", silent=True)
 pongs.db.init_app(app)
 
 # Used for <link rel="canonical"> and og:url, which must be absolute.
-SITE_URL = "https://mijndnamedicatiepas.nl"
+# SITE_URL = "https://mijndnamedicatiepas.nl/new"
 
 # The "Voor Patiënten" / "Voor Professionals" toggle in the header. `page` is
 # matched against the `current_page` a route passes to mark the active tab.
@@ -33,14 +37,47 @@ NAV_TABS = [
     {"page": "professionals", "endpoint": "professionals", "label": "Voor Professionals"},
 ]
 
-# The "Veelgestelde Vragen" block, shared by the patients and professionals pages.
-FAQ_ITEMS = [
-    {"question": "Wie kan mijn gegevens inzien?", "answer": "De patiënt bepaalt zelf wie hij toestemming geeft om de persoonlijke medicatieadviezen in te zien. Op de DNAmedicatiepas wordt niet bijgehouden welke geneesmiddelen worden gebruikt. Dit kan bij door eigen apotheker worden opgevraagd (medicatieoverzicht of medicijnpaspoort)."},
-    {"question": "Kan iedereen een medicatiepas krijgen?", "answer": "Op dit moment wordt gewerkt aan het automatiseren van de aanvraag voor de DNAmedicatiepas. Als dit gereed is, zullen nieuwe patienten van de klinische genetica van het Amsterdam UMC en hun ouders, die een uitgebreide DNA-analyse krijgen, standaard worden gevraagd of zij een DNAmedicatiepas willen."},
-    {"question": "Hoe vraag ik een pas aan?", "answer": "U kunt niet zelf een pas aanvragen. De klinisch geneticus biedt u de DNAmedicatiepas aan wanneer een uitgebreide DNA-analyse moet worden uitgevoerd."},
-    {"question": "Moet ik betalen voor een pas?", "answer": "De kosten van ca 500 euro worden vergoed door de zorgverzekeraar en belasten het jaarlijkse eigen risico."},
-    {"question": "Is mijn kaart beveiligd?", "answer": "Door middel van een QR-code zijn uw relevante DNA-gegevens op uw DNAmedicatiepas beveiligd. Gegevens die in het informatiesysteem van uw (huis)arts of apotheek worden opgeslagen zijn ook beveiligd."},
+# All FAQ questions, grouped by category. Questions with a "featured" number also
+# appear in the short "Veelgestelde Vragen" block (FAQ_ITEMS), at that position.
+# Start at 1: 0 counts as not featured.
+FAQ_CATEGORIES = [
+    {
+        "title": "Over de DNAmedicatiepas",
+        "items": [
+            {"question": "Moet ik betalen voor een pas?", "answer": "De kosten van ca 500 euro worden vergoed door de zorgverzekeraar en belasten het jaarlijkse eigen risico.", "featured": 3},
+            {"question": "Lorem Ipsum", "answer": "answer to Lorem Ipsum"}
+        ]
+    },
+    {
+        "title": "Pas Aanvragen",
+        "items": [
+            {"question": "Kan iedereen een medicatiepas krijgen?", "answer": "Op dit moment wordt gewerkt aan het automatiseren van de aanvraag voor de DNAmedicatiepas. Als dit gereed is, zullen nieuwe patienten van de klinische genetica van het Amsterdam UMC en hun ouders, die een uitgebreide DNA-analyse krijgen, standaard worden gevraagd of zij een DNAmedicatiepas willen.", "featured": 1},
+            {"question": "Hoe vraag ik een pas aan?", "answer": "U kunt niet zelf een pas aanvragen. De klinisch geneticus biedt u de DNAmedicatiepas aan wanneer een uitgebreide DNA-analyse moet worden uitgevoerd.", "featured": 2},
+            {"question": "Lorem Ipsum", "answer": "answer to Lorem Ipsum"}
+        ]
+    },
+    {
+        "title": "Privacy & veiligheid",
+        "items": [
+            {"question": "Is mijn kaart beveiligd?", "answer": "Door middel van een QR-code zijn uw relevante DNA-gegevens op uw DNAmedicatiepas beveiligd. Gegevens die in het informatiesysteem van uw (huis)arts of apotheek worden opgeslagen zijn ook beveiligd.", "featured": 5},
+            {"question": "Lorem Ipsum", "answer": "answer to Lorem Ipsum"}
+        ]
+    },
+    {
+        "title": "Bij de arts en apotheek",
+        "items": [
+            {"question": "Wie kan mijn gegevens inzien?", "answer": "De patiënt bepaalt zelf wie toestemming krijgt om de persoonlijke medicatieadviezen in te zien. Op de DNAmedicatiepas wordt niet bijgehouden welke geneesmiddelen worden gebruikt. Dit kan door uw eigen apotheker worden opgevraagd (medicatieoverzicht of medicijnpaspoort).", "featured": 4},
+            {"question": "Lorem Ipsum", "answer": "answer to Lorem Ipsum"}
+        ]
+    }
 ]
+
+# The "Veelgestelde Vragen" block, shared by the patients, professionals and help
+# pages: the featured questions, sorted by their "featured" number.
+FAQ_ITEMS = sorted(
+    (item for category in FAQ_CATEGORIES for item in category["items"] if item.get("featured")),
+    key=lambda item: item["featured"],
+)
 
 QR_NAV = [
     {"key": "medicatie", "label": "Medicatie", "endpoint": "medication"},
@@ -52,7 +89,7 @@ QR_NAV = [
 # `page` is matched against `current_page` to mark the active tab. An endpoint
 # of None renders the tab without a link (section not built yet).
 QR_TABS = [
-    {"page": "pas", "endpoint": "medication", "label": "Mijn Pas"},
+    {"page": "pas", "endpoint": "medication", "label": "Mijn DNAmedicatiepas"},
     {"page": "help", "endpoint": "help", "label": "Informatie & Contact"},
 ]
 
@@ -61,23 +98,46 @@ QR_TABS = [
 # the pas: the lab_table values in pongs-translation's translation/variants.py.
 # A lab without an entry here (e.g. "University of Florida") shows no card.
 # The same entries fill the hospital dropdown of the contact card on /app/help/
-# (qr-platform/partials/contact_card.html and hospital_contact.html).
+# (qr-platform/partials/contact_card.html and hospital_contact.html), and the
+# hospital logo strips (logo_list in partials/macros.html), in this order.
 #   name               Short name, used in the body text, the button label and
 #                      the dropdown.
-#   logo               Path under static/; a light logo, since the card is dark.
-#   logo_light         Path under static/; the dark logo for the white contact card.
+#   logo               Path under static/; a light logo, for dark backgrounds.
+#   logo_light         Path under static/; the dark logo, for light backgrounds.
 #   logo_alt           Full name, read out instead of the logo; also the
 #                      heading of the hospital's contact card.
-#   website            The issuer's website, opened from the card's button.
+#   website            The issuer's website, opened from the card's button and
+#                      the logo strips.
 # Optional, shown on the contact card when set:
 #   spokesperson       Contact person.
 #   spokesperson_email
 #   spokesperson_phone
 #   hours              When the contact person can be reached.
 #   street, postcode_city  The address.
-# TODO: `hours` is the placeholder from the Figma design, not real data.
 PLACEHOLDER_HOURS = "Bereikbaar: maandag t/m vrijdag, 9.30 - 15.30 uur"
 ISSUERS = {
+    "AmsterdamUMC": {
+        "name": "Amsterdam UMC",
+        "logo": "images/logos/on-dark/amsterdam-umc.svg",
+        "logo_light": "images/logos/on-light/amsterdam-umc.svg",
+        "logo_alt": "Amsterdam UMC",
+        "website": "https://www.amsterdamumc.nl/nl/apotheek/patienteninformatie/mijn-dnamedicatiepas",
+        "spokesperson": "Pierre Bet",
+        "spokesperson_email": "pm.bet@amsterdamumc.nl",
+        "hours": PLACEHOLDER_HOURS,
+        "street": "Meibergdreef 9",
+        "postcode_city": "1105 AZ, Amsterdam"
+    },
+    # "Erasmus MC": {
+    #     "name": "Erasmus MC",
+    #     "logo": "images/logos/on-dark/erasmusmc.svg",
+    #     "logo_light": "images/logos/on-light/erasmusmc.svg",
+    #     "logo_alt": "Erasmus MC",
+    #     "website": "https://www.erasmusmc.nl",
+    #     "hours": PLACEHOLDER_HOURS,
+    #     "street": "Dr. Molewaterplein 40",
+    #     "postcode_city": "3015 GD, Rotterdam"
+    # },
     "LUMC": {
         "name": "LUMC",
         "logo": "images/logos/on-dark/lumc.svg",
@@ -91,17 +151,15 @@ ISSUERS = {
         "street": "Albinusdreef 2",
         "postcode_city": "2333 ZA, Leiden"
     },
-    "AmsterdamUMC": {
-        "name": "Amsterdam UMC",
-        "logo": "images/logos/on-dark/amsterdam-umc.svg",
-        "logo_light": "images/logos/on-light/amsterdam-umc.svg",
-        "logo_alt": "Amsterdam UMC",
-        "website": "https://www.amsterdamumc.nl",
-        "spokesperson": "Pierre Bet",
-        "spokesperson_email": "pm.bet@amsterdamumc.nl",
+    "Maasstad Ziekenhuis": {
+        "name": "Maasstad Ziekenhuis",
+        "logo": "images/logos/on-dark/maasstad.svg",
+        "logo_light": "images/logos/on-light/maasstad.svg",
+        "logo_alt": "Maasstad Ziekenhuis",
+        "website": "https://www.maasstadziekenhuis.nl",
         "hours": PLACEHOLDER_HOURS,
-        "street": "Meibergdreef 9",
-        "postcode_city": "1105 AZ, Amsterdam"
+        "street": "Maasstadweg 21",
+        "postcode_city": "3079 DZ, Rotterdam"
     },
     # Not in lab_table yet.
     "Prinses Máxima Centrum": {
@@ -113,16 +171,6 @@ ISSUERS = {
         "hours": PLACEHOLDER_HOURS,
         "street": "Heidelberglaan 25",
         "postcode_city": "3584 CS, Utrecht"
-    },
-    "Maasstad Ziekenhuis": {
-        "name": "Maasstad Ziekenhuis",
-        "logo": "images/logos/on-dark/maasstad.svg",
-        "logo_light": "images/logos/on-light/maasstad.svg",
-        "logo_alt": "Maasstad Ziekenhuis",
-        "website": "https://www.maasstadziekenhuis.nl",
-        "hours": PLACEHOLDER_HOURS,
-        "street": "Maasstadweg 21",
-        "postcode_city": "3079 DZ, Rotterdam"
     },
 }
 
@@ -174,7 +222,7 @@ def _get_pas(scheme, encoded_profile):
 def load_pas(scheme, encoded_profile):
     try:
         return _get_pas(scheme, encoded_profile)
-    except pongs.InvalidProfile:
+    except Exception:
         abort(404)
 
 
@@ -194,6 +242,9 @@ def render_page(template, active_nav, current_page="pas", page_title=None, **con
     if request.headers.get("X-Requested-With") == "fetch":
         response = make_response(render_template(template, **context))
         response.headers["X-Page-Title"] = quote(document_title)
+        # spa.js only swaps responses marked as fragments; anything else (a
+        # full page, an error page) it loads as a normal navigation instead.
+        response.headers["X-Fragment"] = "1"
     else:
         response = make_response(render_template("qr-platform/template.html", inner_template=template, **context))
     response.vary.add("X-Requested-With")
@@ -202,19 +253,24 @@ def render_page(template, active_nav, current_page="pas", page_title=None, **con
 
 # A Mijn Pas page: qr-platform/pages/mijn-pas/<page>.html, whose nav key is also
 # <page>. Each of these pages includes the issuer card, so `issuer` is passed on
-# full and AJAX loads alike. Extra keyword arguments are passed to the page.
+# full and AJAX loads alike. `issuer_key` (its ISSUERS key, or None) goes into
+# body[data-issuer-key], so the contact card on /app/help/ can show this pas's
+# issuer (see pwa.js and contact-card.js). Extra keyword arguments are passed
+# to the page.
 # The title names the tab, e.g. "Genoverzicht – Mijn Pas – DNAmedicatiepas",
 # so each page has its own (WCAG 2.4.2).
 def render_mijn_pas(page, encoded_profile, pas, **context):
     label = next(item["label"] for item in QR_NAV if item["key"] == page)
     return render_page(f"qr-platform/pages/mijn-pas/{page}.html", page,
                        page_title=f"{label} – Mijn Pas",
-                       encoded_profile=encoded_profile, issuer=get_issuer(pas), **context)
+                       encoded_profile=encoded_profile, issuer=get_issuer(pas),
+                       issuer_key=pas["lab"] if pas["lab"] in ISSUERS else None, **context)
 
 
 @app.context_processor
 def inject_globals():
-    return {"site_url": SITE_URL, "nav_tabs": NAV_TABS, "faq_items": FAQ_ITEMS, "qr_tabs": QR_TABS}
+    return {"site_url": request.root_url, "nav_tabs": NAV_TABS, "faq_items": FAQ_ITEMS, "qr_tabs": QR_TABS,
+            "issuers": ISSUERS}
 
 
 # The Mijn Pas pages take the profile's scheme (v1 or v2) from the URL. Links
@@ -236,6 +292,16 @@ def patienten():
 @app.route("/voor-professionals/")
 def professionals():
     return render_template("pages/professionals.html", current_page="professionals")
+
+
+# The full FAQ page: every category in FAQ_CATEGORIES plus the contact card.
+# To move it, change only this path: every link to it uses url_for("faq").
+# `info_href` makes the header's and footer's "Informatie aanvragen" scroll to
+# the contact card on this page instead of opening /app/help/.
+@app.route("/faq/")
+def faq():
+    return render_template("pages/faq.html", current_page="patienten", faq_categories=FAQ_CATEGORIES,
+                           hospitals=ISSUERS)
 
 
 # here starts the app routing for the qr platform
@@ -356,7 +422,7 @@ def app_offline():
 
 # The QR codes on issued passes point to pongs-flask's /v1/<profile> and
 # /v2/<profile>; they open the pas here.
-@app.route('/<any(v1, v2):scheme>/<encoded_profile>')
+@app.route('/<any(v1, v2):scheme>/<encoded_profile>/')
 def pongs_profile(scheme, encoded_profile):
     return redirect(url_for("medication", scheme=scheme, encoded_profile=encoded_profile))
 
@@ -364,6 +430,13 @@ def pongs_profile(scheme, encoded_profile):
 @app.errorhandler(404)
 def not_found(e):
     # No current_page: neither nav tab is the page being shown.
+    # QR-platform URLs get the 404 inside the QR shell (or as a fragment for
+    # spa.js). "/app/", not "/app": that would also catch /apple-touch-icon.png.
+    if request.path.startswith("/app/"):
+        response = render_page("qr-platform/pages/404.html", None,
+                               current_page=None, page_title="Pagina niet gevonden")
+        response.status_code = 404
+        return response
     return render_template("pages/404.html"), 404
 
 

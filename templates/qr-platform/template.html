@@ -43,12 +43,18 @@
     <link href="https://fonts.googleapis.com/css?family=IBM+Plex+Mono" rel="stylesheet">
     <link href="https://fonts.cdnfonts.com/css/switzer" rel="stylesheet">
     {% block icon_font %}
-        <link href="https://cdn.jsdelivr.net/npm/fontawesome6pro@1.0.2/css/all.min.css" rel="stylesheet">
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css"
+              integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a"
+              crossorigin="anonymous">
     {% endblock %}
 </head>
 {# data-pas-url: this pas's start page, for pwa.js. An opaque URL; the client
-   never decodes the profile in it. #}
-<body{% if encoded_profile %} data-pas-url="{{ url_for('medication', encoded_profile=encoded_profile) }}"{% endif %}>
+   never decodes the profile in it.
+   data-issuer-key: the pas's issuer (an ISSUERS key), which pwa.js remembers
+   so the contact card on /app/help/ can show it. #}
+<body{% if encoded_profile %} data-pas-url="{{ url_for('medication', encoded_profile=encoded_profile) }}"{% endif %}
+      {%- if encoded_profile and issuer_key %} data-issuer-key="{{ issuer_key }}"{% endif %}>
 {# As in shell.html: outside .page so its overflow: clip can't hide it.
    tabindex="-1" on <main> makes the skip actually move focus. #}
 <a class="skip-link" href="#inhoud">Ga direct naar de inhoud</a>
@@ -56,7 +62,9 @@
 {# .page clips the absolutely positioned hero DNA text (see styles.css). Without
    it that text, which is very tall when wrapped on a phone, stretches the
    document past short content like a filtered medication list. #}
-<div class="page{% if site_footer %} page--site-footer{% endif %}">
+{# page--grid: the landing pages' 12-column design grid (see styles.css), so
+   header, content and footer share their 1280px column. #}
+<div class="page page--grid{% if site_footer %} page--site-footer{% endif %}">
 {% include "qr-platform/partials/platform_header.html" %}
 
 
@@ -96,7 +104,7 @@
    flex-grown <main> so it is pushed to the bottom on short pages. Those pages
    are only reached by full page loads, so it never lingers after an AJAX swap. #}
 {% if site_footer %}
-    {% include "partials/site_footer.html" %}
+    {% include "qr-platform/partials/platform_footer.html" %}
 {% endif %}
 </div>
 

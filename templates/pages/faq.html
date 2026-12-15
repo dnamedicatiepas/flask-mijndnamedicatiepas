@@ -1,0 +1,45 @@
+{#
+  The full FAQ page (Figma 7871:37): every category in FAQ_CATEGORIES (app.py,
+  passed as `faq_categories`) in its own panel, then the contact card with the
+  hospital dropdown (no issuer mode, see contact_card.html).
+#}
+{% extends "shell.html" %}
+{% from "partials/macros.html" import faq_item %}
+
+{% block title %}Veelgestelde vragen – DNAmedicatiepas{% endblock %}
+{% block description %}Alles wat u wilt weten over de DNAmedicatiepas: van het aanvragen van uw pas tot hoe uw arts en apotheker uw DNA-profiel gebruiken.{% endblock %}
+
+{% block page_class %} page--grid{% endblock %}
+
+{% block page_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/faq.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/qr-platform/contact-card.css') }}">
+{% endblock %}
+
+{% block content %}
+    <div class="faq-page">
+        <div class="faq-hero">
+            <h1 class="display-heading">
+                <span class="display-heading__line">Veelgestelde</span>
+                <span class="display-heading__accent">vragen.</span>
+            </h1>
+            <p class="h2-caption">
+                Alles wat u wilt weten over de DNAmedicatiepas: van het aanvragen van uw pas tot hoe uw arts en
+                apotheker uw DNA-profiel gebruiken voor persoonlijk medicatieadvies.
+            </p>
+        </div>
+
+        <div class="faq-categories">
+            {%- for category in faq_categories %}
+                <section class="faq-category" aria-labelledby="faq-category-{{ loop.index }}">
+                    <h2 class="faq-category__title" id="faq-category-{{ loop.index }}">{{ category.title }}</h2>
+                    {%- for item in category["items"] %}
+                        {{ faq_item(item) }}
+                    {%- endfor %}
+                </section>
+            {%- endfor %}
+        </div>
+    </div>
+
+    {% include "qr-platform/partials/contact_card.html" %}
+{% endblock %}
