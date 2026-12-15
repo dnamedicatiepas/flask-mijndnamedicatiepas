@@ -3,10 +3,14 @@ import os
 import re
 from urllib.parse import quote
 
-from flask import Flask, render_template, request, abort, redirect, url_for, make_response, jsonify, send_from_directory
+from flask import Flask, render_template, request, abort, redirect, url_for, make_response, jsonify, \
+    send_from_directory, current_app
 from markupsafe import Markup
 
 import pongs
+from translation.code import read_translation_table, alleles2tsitnr
+from translation.encoding import encode_alleles, decode_alleles
+from translation.variants import version_table, lab_table
 
 app = Flask(__name__)
 
@@ -425,6 +429,34 @@ def app_offline():
 @app.route('/<any(v1, v2):scheme>/<encoded_profile>/')
 def pongs_profile(scheme, encoded_profile):
     return redirect(url_for("medication", scheme=scheme, encoded_profile=encoded_profile))
+
+@app.route('/v2/generator/url')
+def generate_url():
+    version = request.args.get('version')
+    assert version in version_table.values()
+    lab = request.args.get('lab')
+    assert lab in lab_table.values()
+    genes = [tuple(gene.split(',')) for gene in request.args.getlist('gene')]
+
+    translation_table = read_translation_table(
+        os.path.join(current_app.config['TRANSLATION_TABLES_DIR'], version + ".yaml"))
+
+    alleles = []
+    for gene in genes:
+        name, allele_a, allele_b = gene
+        hap = {"gene": name, "allele_a": allele_a, "allele_b": allele_b}
+        for index in range(len(translation_table)):
+            if translation_table[index] == translation_table[index] | hap:
+                alleles.append(index)
+                break
+
+    size = len(translation_table)
+    enc = encode_alleles(alleles, version, lab, size)
+
+    response = make_response(f"{request.url_root}v2/{enc.decode()}")
+    response.mimetype = "text/plain"
+    return response
+
 
 
 @app.errorhandler(404)
