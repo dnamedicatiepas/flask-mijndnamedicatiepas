@@ -46,33 +46,24 @@
   logo_list: the row of partner hospital logos, each linking to the hospital's
   website in a new tab.
 
-    theme  "on-dark" or "on-light"; picks the matching folder in images/logos/.
-    order  Logo slugs in display order.
+    theme    The background the logos are on: "on-dark" (shows each issuer's
+             `logo`) or "on-light" (shows `logo_light`).
+    issuers  The ISSUERS dict from app.py, one logo per entry in that order.
+             inject_globals() puts it in every template's context, but an
+             imported macro can't see the context, so pass it in.
+
+  {{ logo_list("on-dark", issuers) }}
 
   The alt text is the link's name, so it stays the hospital's name; the new-tab
   notice follows it for screen readers, as in cta_button.
 #}
 
-{% macro logo_list(theme, order=["amsterdam-umc", "erasmusmc", "lumc", "maasstad", "prinses-maxima"]) -%}
-{%- set names = {
-  "amsterdam-umc": "Amsterdam UMC",
-  "lumc": "Leids Universitair Medisch Centrum",
-  "prinses-maxima": "Prinses Máxima Centrum",
-  "maasstad": "Maasstad Ziekenhuis",
-  "erasmusmc": "Erasmus MC"
-} -%}
-{%- set urls = {
-  "amsterdam-umc": "https://www.amsterdamumc.nl",
-  "lumc": "https://www.lumc.nl",
-  "prinses-maxima": "https://www.prinsesmaximacentrum.nl",
-  "maasstad": "https://www.maasstadziekenhuis.nl",
-  "erasmusmc": "https://www.erasmusmc.nl"
-} -%}
+{% macro logo_list(theme, issuers) -%}
 <ul class="mw-logos" role="list">{# Safari drops list semantics from list-style: none lists. #}
-  {%- for slug in order %}
+  {%- for issuer in issuers.values() %}
   <li>
-    <a class="mw-logos__link" href="{{ urls[slug] }}" target="_blank" rel="noopener noreferrer">
-      <img src="{{ url_for('static', filename='images/logos/' ~ theme ~ '/' ~ slug ~ '.svg') }}" alt="{{ names[slug] }}">
+    <a class="mw-logos__link" href="{{ issuer.website }}" target="_blank" rel="noopener noreferrer">
+      <img src="{{ url_for('static', filename=issuer.logo_light if theme == 'on-light' else issuer.logo) }}" alt="{{ issuer.logo_alt }}">
       <span class="visually-hidden"> (opent in een nieuw tabblad)</span>
     </a>
   </li>

@@ -127,28 +127,7 @@
 
 .mw-logos img {
     display: block;
-    width: auto;
-    /* The per-logo heights below give each image a natural width that is wider
-       than a grid cell on a phone. Cap the width and let object-fit letterbox it
-       rather than stretch the logo out of shape. */
-    max-width: 100%;
-    object-fit: contain;
-}
-
-.mw-logos li:nth-child(1) img {
-    height: 27px;
-}
-
-.mw-logos li:nth-child(2) img {
-    height: 36px;
-}
-
-.mw-logos li:nth-child(3) img {
-    height: 40px;
-}
-
-.mw-logos li:nth-child(4) img {
-    height: 48px;
+    /* The size is set in styles.css, which this page loads too. */
 }
 
 /* Clips .card__glow to the panel's rounded box. #meer-weten itself must stay

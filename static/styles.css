@@ -725,11 +725,10 @@ h2 {
 
 .mw-logos img {
     display: block;
-    width: auto;
-    /* The per-logo heights below give each image a natural width that is wider
-       than a grid cell on a phone. Cap the width and let object-fit letterbox it
-       rather than stretch the logo out of shape. */
+    width: 120px;
     max-width: 100%;
+    max-height: 56px;
+    height: 45px;
     object-fit: contain;
 }
 
@@ -745,22 +744,6 @@ h2 {
 .mw-logos__link:hover {
     transform: translateY(-2px) scale(1.04);
     opacity: 0.8;
-}
-
-.mw-logos li:nth-child(1) img {
-    height: 27px;
-}
-
-.mw-logos li:nth-child(2) img {
-    height: 36px;
-}
-
-.mw-logos li:nth-child(3) img {
-    height: 40px;
-}
-
-.mw-logos li:nth-child(4) img {
-    height: 48px;
 }
 
 /* ===== Footer (partials/site_footer.html, qr-platform/partials/platform_footer.html) =====
