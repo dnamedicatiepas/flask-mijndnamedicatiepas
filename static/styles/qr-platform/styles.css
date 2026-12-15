@@ -726,6 +726,8 @@ html {
     outline-offset: -2px;
 }
 
+/* The notice in the card of a pas without variants or without advice. */
+.med-list__empty,
 .gene-table__empty {
     padding: 24px;
     color: var(--color-ink-70);
@@ -744,6 +746,7 @@ html {
         padding-right: 16px;
     }
 
+    .med-list__empty,
     .gene-table__empty {
         padding: 16px;
     }

@@ -5,7 +5,9 @@
 <div class="mijn-pas__content mijn-pas__content--split shell">
     <div class="advice-intro">
         <h2>Uw adviezen</h2>
+        {%- if medications %}
         <p>Klik op de geneesmiddel-naam voor uw persoonlijke medicatie-advies.</p>
+        {%- endif %}
         <p class="advice-intro__warning">
             <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
             Wijzig medicatie nooit zonder overleg met uw arts of apotheker.
@@ -16,8 +18,11 @@
       handles the clicks. Each row is a native <details>, like the FAQ, so
       opening and closing works without JS. `medications` comes from
       get_medications() in app.py; explanation and advice are G-Standaard HTML.
+      It is empty for a profile without any advice: then there is nothing to
+      filter or open, so a notice replaces the chips and the list.
     #}
     <div id="information-tables">
+        {%- if medications %}
         <div class="med-filter" role="group" aria-label="Filter op fenotype">
             <button type="button" class="med-tag med-filter__chip" data-phenotype-filter="" aria-pressed="true">Alle</button>
             {%- for phenotype in medications | map(attribute="phenotype") | unique %}
@@ -55,5 +60,10 @@
                 </details>
             {%- endfor %}
         </div>
+        {%- else %}
+        <div class="med-list">
+            <p class="med-list__empty">Er zijn geen adviezen voor uw genetisch profiel.</p>
+        </div>
+        {%- endif %}
     </div>
 </div>
